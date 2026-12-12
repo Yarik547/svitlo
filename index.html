@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4F2EC">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Облік світла">
+<title>Облік електроенергії</title>
+<meta name="claude:search" content="Сайт обліку електроенергії для житлового кооперативу. Мешканці входять за логіном і паролем, подають показники однозонного або двозонного лічильника й бачать суму до сплати. Адмін вводить загальний лічильник, бачить втрати в кабелі, розподіляє їх між квартирами й вивантажує Excel. Світла сторінка з жовтими кнопками.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%2316181D'/%3E%3Cpath d='M13.5 3 5 13.5h6L10 21l9-11h-6z' fill='%23FFD23F'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#F4F2EC;--card:#fff;--ink:#16181D;--muted:#61656D;--line:#E2DED3;--soft:#EEEBE3;--accent:#FFD23F;--ok:#0B6B37;--okbg:#E5F3EA;--err:#A8200D;--errbg:#FCEBE8;--warnbg:#FFF3CC;--infobg:#EAF0FB;--info:#1D3E7A}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+#app{max-width:520px;margin:0 auto;padding:16px 16px calc(48px + env(safe-area-inset-bottom))}
+#app.wide{max-width:1120px}
+h1{font-size:24px;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:18px;margin:0 0 14px;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:12px;margin:20px 0 22px}
+.brand b{display:block;font-size:18px}.brand span{color:var(--muted);font-size:14px}
+.bolt{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ink);display:grid;place-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 0 18px}
+.top-l{display:flex;align-items:center;gap:12px}.top-title{font-weight:700;font-size:18px;margin:0;letter-spacing:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+.field{margin-top:14px}.field:first-child{margin-top:0}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,210,63,.55)}
+input:disabled,select:disabled{background:var(--soft);color:var(--muted)}
+input::placeholder{color:#B4B0A5}
+input.big{font-size:30px;font-weight:700;letter-spacing:.03em;padding:12px 16px;font-variant-numeric:tabular-nums}
+textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;margin:10px 0;resize:none}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}.row>.field{margin-top:14px}
+.btn{appearance:none;display:block;width:100%;margin-top:16px;border:0;border-radius:12px;padding:14px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--soft);color:var(--ink);text-align:center}
+.btn.primary{background:var(--accent)}a.btn{text-decoration:none;color:var(--ink)}.btn.dark{background:var(--ink);color:#fff}
+.btn.ghost{background:#fff;border:1.5px dashed var(--line);font-weight:600}
+.btn.small{display:inline-block;width:auto;margin:0;padding:10px 14px;font-size:15px;min-height:44px}
+.btn:disabled{opacity:.55;cursor:default}
+.btn:focus-visible,.link:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.link{background:none;border:0;padding:0 8px;min-height:44px;display:inline-flex;align-items:center;font:inherit;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link.light{color:#fff;padding:0 4px}
+.msg{padding:10px 12px;border-radius:10px;font-size:14px;margin-top:12px}
+.msg.err{background:var(--errbg);color:var(--err)}.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.warn{background:var(--warnbg)}.msg.info{background:var(--infobg);color:var(--info)}
+.msg:first-child{margin-top:0}
+.card>.msg.info{margin:0 0 14px}
+.toast{position:fixed;left:16px;right:16px;bottom:20px;max-width:520px;margin:0 auto;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.15)}
+.hint{color:var(--muted);font-size:14px;margin-top:6px}
+p.hint{margin:14px 0 0}
+.muted{color:var(--muted)}.small{font-size:14px}
+.loading{padding:40px 0;text-align:center;color:var(--muted)}
+.demo{background:var(--ink);color:#fff;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;padding:12px 14px;background:var(--soft);border-radius:12px;margin-bottom:14px}
+.kv b{font-size:18px;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}.kv .small{grid-column:1/-1}
+.live{min-height:20px;font-size:16px;margin-top:10px}.live.ok{color:var(--ok);font-weight:600}.live.err{color:var(--err)}.live.warn{color:#8A5A00;font-weight:600}
+.photo{margin-top:6px}.photo .btn{margin-top:10px}
+.photo-row{display:flex;align-items:center;gap:12px}.thumb{width:72px;height:72px;object-fit:cover;border-radius:10px;margin-top:10px}
+.done{text-align:center;padding:8px 0}.done .tick{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:var(--accent);display:grid;place-items:center;font-size:28px;font-weight:700}
+.list .item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list .item:last-child{border-bottom:0}
+.amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;font-size:14px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--soft);white-space:nowrap;margin-top:4px}
+.chip.ok{background:var(--okbg);color:var(--ok)}.chip.tg{background:#E3F0FA;color:#14507A}.chip.open{background:var(--warnbg)}
+details summary{cursor:pointer;font-weight:700;list-style:none;min-height:44px;display:flex;align-items:center;justify-content:space-between}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"＋";color:var(--muted);margin-left:12px}
+details[open].card>summary{margin-bottom:14px}details[open] summary::after{content:"－"}
+.monthbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.monthbar label{margin:0}.monthbar select{width:auto;flex:1 1 0;min-width:0;max-width:340px;font-weight:600}
+.grid{display:grid;gap:0 14px}
+@media(min-width:900px){.grid{grid-template-columns:1fr 1fr}}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.stat:last-child:nth-child(odd){grid-column:1/-1}
+.stat .k{font-size:14px;color:var(--muted)}.stat .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;margin-top:2px}
+.closebox{margin-top:18px;padding-top:4px;border-top:1px solid var(--line)}
+.tablewrap{overflow-x:auto;margin:0 -20px;padding:0 20px;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:14px;color:var(--muted);font-weight:600;vertical-align:bottom}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+td:first-child,th:first-child{position:sticky;left:0;background:#fff}
+tr.missing td{color:var(--muted)}tr.total td{border-bottom:0;font-weight:700}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:6px}.actions .btn{width:auto}
+.acc{flex-wrap:wrap}.acc>div:first-child{flex:1}
+.pwbox{flex-basis:100%;background:var(--soft);border-radius:12px;padding:12px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:17px}
+.card>.msg{margin:0 0 14px}.msg.due{background:var(--soft)}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+.tab{flex:1;min-height:44px;border:0;border-radius:10px;background:none;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tab.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;font-weight:500}.check input{width:22px;height:22px;flex:none;margin:0}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.acc .btnrow{flex-basis:100%;margin-top:4px}
+.payrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--soft)}
+.payrow>div{min-width:0}.payrow span{display:block;color:var(--muted);font-size:16px}.payrow b{display:block;overflow-wrap:anywhere}
+.card textarea{margin:12px 0 0}
+#print{display:none}
+@media print{
+  @page{margin:12mm}
+  body{background:#fff}
+  body>*:not(#print){display:none!important}
+  #print{display:block;color:#000;font:12pt/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  #print.cards{display:grid;grid-template-columns:1fr 1fr;gap:6mm}
+  .pcard{border:1px dashed #888;padding:5mm;break-inside:avoid}.pcard p{margin:0 0 3mm}
+  #print.poster{text-align:center}.poster h1{font-size:34pt;margin:0 0 4mm}.poster .lead{font-size:18pt;margin:0 0 8mm}
+  .poster .url{font-size:14pt;overflow-wrap:anywhere}.poster ol{text-align:left;font-size:16pt;max-width:150mm;margin:8mm auto}.pcontact{font-size:16pt}
+  .pqr{display:flex;justify-content:center;margin:3mm 0}
+}
+[hidden]{display:none!important}
+/* мешканець і вхід: текст від 16 px */
+#app:not(.wide) label,#app:not(.wide) .small,#app:not(.wide) .hint,#app:not(.wide) .chip,#app:not(.wide) .msg,#app:not(.wide) .demo,#app:not(.wide) .brand span{font-size:16px}
+.contact{margin:18px 4px 0;font-size:16px;color:var(--ink)}.contact a{color:var(--ink);font-weight:700}
+.pw{display:flex;gap:8px}.pw input{flex:1;min-width:0}.pw .eye{width:auto;margin:0;min-width:104px;font-weight:600}
+.meterbox{background:var(--soft);border-radius:12px;padding:12px;margin-bottom:16px}.meterbox svg{display:block;width:100%;max-width:300px;height:auto}.meterbox p{margin:10px 0 0;font-size:16px}
+.calc{margin-top:8px;border-top:1px dashed var(--line)}.calc summary{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.list .item{flex-wrap:wrap}.list .item>div:first-child{flex:1;min-width:0}.calc{flex-basis:100%}
+.brow{padding:8px 0;border-bottom:1px solid var(--soft);font-size:16px}.brow span{display:block;color:var(--muted)}.brow b{display:block;font-variant-numeric:tabular-nums}
+.qr{margin:10px 0}.qr img,.qr canvas{border:8px solid #fff;border-radius:8px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<div id="print" aria-hidden="true"></div>
+<script>
+/* ================= НАЛАШТУВАННЯ ================= */
+// URL веб-застосунку з Apps Script (закінчується на /exec).
+// Поки порожньо — сайт працює в демо-режимі з вигаданими даними.
+var API_URL = 'https://script.google.com/macros/s/AKfycbxNrLLE62nBFk3VVE-Qy7Acgvmp5kO5GbVTvtqma8hPvSfyrRV8qnkkFKNegO-VFBvN4Q/exec';
+var COOP_NAME = 'Кооператив (тест)';
+// Кого кликати, якщо не виходить увійти чи є питання щодо суми:
+var CONTACT_NAME = 'голова кооперативу';
+var CONTACT_PHONE = ''; // наприклад '+380 67 123 45 67'
+// Реквізити для оплати. Якщо IBAN порожній — блок «Як оплатити» не показується.
+var PAYMENT_RECIPIENT = ''; // наприклад 'ЖБК «Назва»'
+var PAYMENT_IBAN = '';      // наприклад 'UA21 3052 9900 0002 6006 0000 0000 0'
+var PAYMENT_EDRPOU = '';
+var PAYMENT_PURPOSE = 'Електроенергія, кв. {кв}, {місяць}';
+var PAYMENT_NOTE = '';      // наприклад 'Оплатити до 15 числа'
+/* ================================================ */
+</script>
+<script>
+// ===== ЛОГІКА (однакова для сервера Apps Script і демо-режиму сайту) =====
+var DEFAULT_TARIFF_DAY = 4.32;   // грн/кВт·год, побутовий тариф (діє до 30.04.2027)
+var DEFAULT_TARIFF_NIGHT = 2.16; // нічна зона 23:00–07:00, коефіцієнт 0,5
+
+function makeCore(env) {
+  var DAY_MS = 86400000, RESIDENT_DAYS = 365, ADMIN_DAYS = 60, TICKET_DAYS = 14, MAX_FAILS = 5;
+  var MONTHS = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'];
+  var MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  function mLabel(p) { return MONTHS[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4); }
+  function dLabel(iso) { return +iso.slice(8, 10) + ' ' + MONTHS_GEN[+iso.slice(5, 7) - 1]; }
+  function money2(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function r2(x) { return Math.round(x * 100) / 100; }
+  function num(v) {
+    if (v === '' || v == null) return null;
+    var n = typeof v === 'number' ? v : parseFloat(String(v).replace(/\s/g, '').replace(',', '.'));
+    return isFinite(n) ? n : null;
+  }
+  function first() { for (var i = 0; i < arguments.length; i++) if (arguments[i] != null) return arguments[i]; return null; }
+  function fail(msg) { var e = new Error(msg); e.userFacing = true; return e; }
+  function isMonth(s) { return /^\d{4}-\d{2}$/.test(String(s || '')); }
+  function nextMonth(p) { var y = +p.slice(0, 4), m = +p.slice(5) + 1; if (m > 12) { m = 1; y++; } return y + '-' + pad(m); }
+  function fmt(n) { return String(r2(n)).replace('.', ','); }
+
+  // Місяць за датою: показники, подані 1–N числа, йдуть за попередній місяць.
+  function periodByDate(ms) {
+    var t = env.ymd(ms), y = t[0], m = t[1];
+    if (t[2] <= env.daysToPrevMonth) { m--; if (!m) { m = 12; y--; } }
+    return y + '-' + pad(m);
+  }
+  // Відкритий місяць: наступний після останнього закритого. Поки закритих немає — найраніший місяць,
+  // за який уже є показники (щоб збір не «перескочив» на наступний місяць до закриття), інакше — за датою.
+  function openPeriod(data) {
+    var closed = data.mains.filter(function (m) { return m.closed; }).map(function (m) { return m.month; }).sort();
+    if (closed.length) return nextMonth(closed[closed.length - 1]);
+    var used = data.reads.map(function (r) { return r.month; }).concat(data.mains.map(function (m) { return m.month; })).filter(isMonth).sort();
+    return used.length ? used[0] : periodByDate(env.now());
+  }
+
+  function load() { return { apts: env.apartments(), reads: env.readings(), mains: env.mains() }; }
+  function findApt(data, apt) { for (var i = 0; i < data.apts.length; i++) if (data.apts[i].apt === apt) return data.apts[i]; return null; }
+
+  function lastBefore(reads, apt, month) {
+    var best = null;
+    reads.forEach(function (r) {
+      if (r.apt === apt && r.month < month && (!best || r.month > best.month || (r.month === best.month && r.ts >= best.ts))) best = r;
+    });
+    return best;
+  }
+  function lastIn(reads, apt, month) {
+    var best = null;
+    reads.forEach(function (r) { if (r.apt === apt && r.month === month && (!best || r.ts >= best.ts)) best = r; });
+    return best;
+  }
+  function prevOf(a, p) {
+    return { d: p ? p.d : a.initD, n: a.zones === 2 ? (p ? p.n : a.initN) : null, month: p ? p.month : null };
+  }
+
+  function settingsFor(month, mains) {
+    var m = null, e = null;
+    mains.forEach(function (x) {
+      if (x.month === month) m = x;
+      else if (x.month < month && (!e || x.month > e.month)) e = x;
+    });
+    m = m || {}; e = e || {};
+    return {
+      saved: m.month != null,
+      zones: first(m.zones, e.zones, 1),
+      prevD: first(m.prevD, e.currD), currD: first(m.currD),
+      prevN: first(m.prevN, e.currN), currN: first(m.currN),
+      tD: first(m.tD, e.tD, DEFAULT_TARIFF_DAY), tN: first(m.tN, e.tN, DEFAULT_TARIFF_NIGHT),
+      bill: first(m.bill),
+      method: first(m.method, e.method, 'prop'),
+      fixedPct: first(m.fixedPct, e.fixedPct, 5),
+      closed: !!m.closed,
+      // термін подачі: вказаний адміном або N-те число наступного місяця
+      deadline: first(m.deadline) || nextMonth(month) + '-' + pad(Math.max(1, env.daysToPrevMonth)),
+      skipZero: !!first(m.skipZero, e.skipZero, false)
+    };
+  }
+
+  function calc(month, data) {
+    data = data || load();
+    var s = settingsFor(month, data.mains);
+    var nightDiscount = s.zones === 2;
+    var rows = data.apts.map(function (a) {
+      var c = lastIn(data.reads, a.apt, month), pv = prevOf(a, lastBefore(data.reads, a.apt, month));
+      var r = { apt: a.apt, name: a.name, zones: a.zones, prevD: pv.d, prevN: pv.n, curD: c ? c.d : null, curN: c && a.zones === 2 ? c.n : null,
+        consD: null, consN: null, cons: null, own: null, lossK: null, lossM: null, pay: null, submitted: !!c, photo: c ? c.photo : '', by: c ? c.by : '' };
+      if (r.curD != null && r.prevD != null) r.consD = r2(r.curD - r.prevD);
+      if (a.zones === 2) { if (r.curN != null && r.prevN != null) r.consN = r2(r.curN - r.prevN); } else r.consN = 0;
+      if (r.consD != null && r.consN != null) {
+        r.cons = r2(r.consD + r.consN);
+        r.own = a.zones === 2 && nightDiscount ? r.consD * s.tD + r.consN * s.tN : r.cons * s.tD;
+      }
+      return r;
+    });
+    var done = rows.filter(function (r) { return r.cons != null; });
+    var sumCons = r2(done.reduce(function (t, r) { return t + r.cons; }, 0));
+    var sumOwn = done.reduce(function (t, r) { return t + r.own; }, 0);
+    var genD = s.prevD != null && s.currD != null ? r2(s.currD - s.prevD) : null;
+    var genN = s.zones === 2 ? (s.prevN != null && s.currN != null ? r2(s.currN - s.prevN) : null) : 0;
+    var gen = genD != null && genN != null ? r2(genD + genN) : null;
+    var billCalc = gen != null ? (s.zones === 2 ? genD * s.tD + genN * s.tN : genD * s.tD) : null;
+    var bill = s.bill != null ? s.bill : (billCalc != null ? r2(billCalc) : null);
+    var lossK = gen != null ? r2(gen - sumCons) : null;
+    var lossM = bill != null ? bill - sumOwn : null;
+
+    // при поділі порівну квартири з нульовим споживанням можна звільнити від втрат (рішення зборів)
+    var payers = s.method === 'equal' && s.skipZero ? done.filter(function (r) { return r.cons > 0; }) : done;
+    if (!payers.length) payers = done;
+    done.forEach(function (r) {
+      if (s.method === 'fixed') {
+        r.lossK = r.cons * s.fixedPct / 100; r.lossM = r.own * s.fixedPct / 100;
+      } else {
+        var w = s.method === 'equal' ? (payers.indexOf(r) >= 0 ? 1 / payers.length : 0) : (sumCons > 0 ? r.cons / sumCons : 1 / done.length);
+        r.lossK = lossK != null ? lossK * w : null; r.lossM = lossM != null ? lossM * w : null;
+      }
+      if (r.lossM != null) r.pay = r2(r.own + r.lossM);
+    });
+    var collected = done.every(function (r) { return r.pay != null; }) && done.length ? r2(done.reduce(function (t, r) { return t + r.pay; }, 0)) : null;
+
+    var warn = [], info = [];
+    var missing = rows.filter(function (r) { return !r.submitted; }).map(function (r) { return r.apt; });
+    if (missing.length) warn.push('Не подали показник: кв. ' + missing.join(', ') + '. Поки їх немає, їхнє споживання рахується як втрати.');
+    var noPrev = rows.filter(function (r) { return r.submitted && r.cons == null; }).map(function (r) { return r.apt; });
+    if (noPrev.length) warn.push('Немає попереднього показника: кв. ' + noPrev.join(', ') + '. Впиши початкові показники в аркуші «Квартири».');
+    if (gen == null) warn.push('Введи показники загального лічильника за цей місяць.');
+    else if (genD < 0 || genN < 0) warn.push('Поточний показник загального лічильника менший за попередній — перевір цифри.');
+    if (lossK != null && lossK < 0) warn.push('Сума по квартирах більша за загальний лічильник на ' + fmt(-lossK) + ' кВт·год — хтось помилився з показником.');
+    var lossPct = gen > 0 && lossK != null ? lossK / gen : null;
+    if (lossPct != null && lossPct > 0.15 && !missing.length) warn.push('Втрати ' + Math.round(lossPct * 100) + '% — це багато для нагріву кабелю (зазвичай кілька відсотків). Перевір показники і чи немає підключень повз лічильники.');
+    if (s.zones === 1 && data.apts.some(function (a) { return a.zones === 2; })) info.push('Загальний лічильник однозонний, тому кооператив платить усе за денним тарифом. Нічні кВт·год двозонних квартир теж рахуються за денним тарифом.');
+    if (s.method !== 'fixed' && lossM != null && lossM < 0 && lossK != null && lossK >= 0) info.push('Втрати в гривнях від’ємні: однозонні квартири платять за денним тарифом, а кооператив частину світла купує дешевше, за нічним. Ця різниця зменшує суму всім.');
+    if (payers.length < done.length) info.push('Квартири без споживання (кв. ' + done.filter(function (r) { return payers.indexOf(r) < 0; }).map(function (r) { return r.apt; }).join(', ') + ') не платять за втрати — так налаштовано.');
+    if (s.method === 'fixed' && collected != null && bill != null && Math.abs(collected - bill) >= 0.01) info.push('Фіксований відсоток: зібрано буде ' + fmt(collected) + ' грн, а рахунок кооперативу ' + fmt(bill) + ' грн (різниця ' + fmt(collected - bill) + ' грн).');
+
+    return { month: month, settings: s, rows: rows,
+      totals: { genD: genD, genN: genN, gen: gen, bill: bill, billCalc: billCalc != null ? r2(billCalc) : null, sumCons: sumCons, sumOwn: r2(sumOwn), lossK: lossK,
+        lossM: lossM != null ? r2(lossM) : null, lossPct: lossPct, collected: collected, submitted: rows.length - missing.length, total: rows.length, payers: payers.length },
+      warnings: warn, info: info };
+  }
+
+  // ---------- Паролі й сесії ----------
+  // Ключ облікового запису: у власника — номер квартири, в орендаря — номер + '#t'.
+  var TENANT = '#t';
+  function isTenantKey(k) { return k.slice(-TENANT.length) === TENANT; }
+  function aptOfKey(k) { return isTenantKey(k) ? k.slice(0, -TENANT.length) : k; }
+  function roleOfKey(k) { return isTenantKey(k) ? 'tenant' : 'resident'; }
+  function hashPw(pw, salt) { var h = salt + '|' + pw; for (var i = 0; i < 100; i++) h = env.sha256(h + '|' + salt); return h; }
+  function adminExtra(ad) { return env.sha256('admin|' + ad.login + '|' + ad.password); }
+  function findAdmin(login) { var l = String(login).toLowerCase(); return env.admins.filter(function (a) { return String(a.login).toLowerCase() === l; })[0] || null; }
+  function makeToken(role, id, extra, daysOverride) {
+    var days = daysOverride || (role === 'admin' ? ADMIN_DAYS : RESIDENT_DAYS);
+    var payload = [role, encodeURIComponent(id), env.now() + days * DAY_MS].join(':');
+    return payload + '.' + env.hmac(payload + '|' + extra);
+  }
+  function verify(token) {
+    var t = checkToken(token);
+    if (t.role === 'ticket') throw fail('AUTH'); // посилання з бота — не сесія
+    return t;
+  }
+  function checkToken(token) {
+    var bad = fail('AUTH');
+    if (typeof token !== 'string') throw bad;
+    var i = token.lastIndexOf('.'); if (i < 0) throw bad;
+    var payload = token.slice(0, i), parts = payload.split(':'), id, extra;
+    if (parts.length !== 3 || !(+parts[2] > env.now())) throw bad;
+    try { id = decodeURIComponent(parts[1]); } catch (e) { throw bad; }
+    if (parts[0] === 'admin') { var ad = findAdmin(id); if (!ad) throw bad; extra = adminExtra(ad); }
+    else if (parts[0] === 'resident' || parts[0] === 'tenant' || parts[0] === 'ticket') {
+      if (parts[0] !== 'ticket' && parts[0] !== roleOfKey(id)) throw bad;
+      var c = env.getCred(id); if (!c) throw bad; extra = sessOf(c);
+    } else throw bad;
+    if (env.hmac(payload + '|' + extra) !== token.slice(i + 1)) throw bad;
+    return { role: parts[0], key: id, apt: parts[0] === 'admin' ? null : aptOfKey(id), id: id };
+  }
+  // Сесії прив'язані до окремого ключа sess, а не до пароля: зміна пароля не викидає інших членів сім'ї.
+  function sessOf(c) { return c.sess || c.salt; }
+  function setPassword(key, pw) {
+    var old = env.getCred(key) || {}, salt = env.uuid();
+    var c = { salt: salt, hash: hashPw(pw, salt), sess: old.sess || env.uuid(), link: old.link || null };
+    env.setCred(key, c);
+    return c;
+  }
+  function linkLogin(p) {
+    var s = String(p.k || ''), i = s.lastIndexOf('.'), key;
+    var broken = fail('Посилання для входу застаріло або пошкоджене. Попросіть у голови кооперативу нове.');
+    if (i < 1) throw broken;
+    try { key = decodeURIComponent(s.slice(0, i)); } catch (e) { throw broken; }
+    var fk = 'link:' + key, fails = env.getFails(fk);
+    if (fails >= MAX_FAILS) throw fail('Забагато невдалих спроб. Спробуйте через 15 хвилин.');
+    var c = env.getCred(key);
+    if (!c || !c.link || env.sha256('link|' + s.slice(i + 1)) !== c.link) { env.setFails(fk, fails + 1); throw broken; }
+    env.setFails(fk, 0);
+    return { role: roleOfKey(key), token: makeToken(roleOfKey(key), key, sessOf(c)) };
+  }
+  // Посилання входу з бота: діє 14 днів, міняється на звичайну сесію при вході.
+  function makeTicket(key, c) { return makeToken('ticket', key, sessOf(c), TICKET_DAYS); }
+  function ticketLogin(p) {
+    var t, old = fail('Посилання з нагадування застаріло. Напишіть боту будь-яке повідомлення — він надішле нове, або увійдіть паролем.');
+    try { t = checkToken(String(p.t || '')); } catch (e) { throw old; }
+    if (t.role !== 'ticket') throw old;
+    var c = env.getCred(t.id);
+    return { role: roleOfKey(t.id), token: makeToken(roleOfKey(t.id), t.id, sessOf(c)) };
+  }
+  function logoutAll(key) {
+    var c = env.getCred(key); if (!c) throw fail('AUTH');
+    c.sess = env.uuid(); env.setCred(key, c);
+    return { token: makeToken(roleOfKey(key), key, c.sess) };
+  }
+  function genPassword() {
+    var abc = 'abcdefghjkmnpqrstuvwxyz23456789';
+    var hex = env.uuid().replace(/-/g, '').slice(0, 12) + env.uuid().replace(/-/g, '').slice(0, 12), out = '';
+    for (var i = 0; i < 8; i++) out += abc[parseInt(hex.substr(i * 3, 3), 16) % abc.length];
+    return out;
+  }
+
+  function login(p) {
+    var lg = String(p.login || '').trim().toLowerCase(), pw = String(p.password || '');
+    if (!lg || !pw) throw fail('Введіть номер квартири і пароль');
+    var fails = env.getFails(lg);
+    if (fails >= MAX_FAILS) throw fail('Забагато невдалих спроб. Спробуйте через 15 хвилин.');
+    function wrong() { env.setFails(lg, fails + 1); return fail('Невірний номер квартири (логін) або пароль'); }
+    var ad = findAdmin(lg);
+    if (ad) {
+      if (ad.password === 'ЗМІНИ-МЕНЕ') throw fail('Спершу зміни пароль адміна в Code.gs (ADMINS).');
+      if (pw !== ad.password) throw wrong();
+      env.setFails(lg, 0);
+      return { role: 'admin', token: makeToken('admin', ad.login, adminExtra(ad)) };
+    }
+    var apts = env.apartments();
+    function byLogin(l) { return apts.filter(function (x) { return (x.login || x.apt).toLowerCase() === l; })[0]; }
+    var a = byLogin(lg), key = a ? a.apt : null;
+    if (!a && /-t$/.test(lg)) { a = byLogin(lg.slice(0, -2)); key = a ? a.apt + TENANT : null; } // логін орендаря: <логін>-t
+    var c = key ? env.getCred(key) : null;
+    if (!c || hashPw(pw, c.salt) !== c.hash) throw wrong();
+    env.setFails(lg, 0);
+    return { role: roleOfKey(key), token: makeToken(roleOfKey(key), key, sessOf(c)) };
+  }
+
+  // ---------- Мешканець ----------
+  function residentView(apt, limited) {
+    var data = load(), a = findApt(data, apt);
+    if (!a) throw fail('AUTH');
+    var open = openPeriod(data), c = lastIn(data.reads, apt, open), pv = prevOf(a, lastBefore(data.reads, apt, open));
+    var months = {};
+    data.reads.forEach(function (r) { if (r.apt === apt) months[r.month] = 1; });
+    var history = Object.keys(months).sort().reverse().slice(0, 12).map(function (m) {
+      var k = calc(m, data), r = k.rows.filter(function (x) { return x.apt === apt; })[0], cl = k.settings.closed && !limited;
+      var T = k.totals, S = k.settings;
+      return { month: m, closed: k.settings.closed, curD: r.curD, curN: r.curN, consD: r.consD, consN: r.consN, cons: r.cons,
+        own: cl ? r.own : null, lossK: cl ? r.lossK : null, lossM: cl ? r.lossM : null, pay: cl ? r.pay : null,
+        // лише загальні цифри кооперативу — без даних інших квартир
+        coop: cl ? { gen: T.gen, bill: T.bill, sumCons: T.sumCons, lossK: T.lossK, lossPct: T.lossPct, submitted: T.submitted, payers: T.payers,
+          method: S.method, fixedPct: S.fixedPct, tD: S.tD, tN: S.tN, genZones: S.zones } : null };
+    });
+    var key = a.apt + (limited ? TENANT : '');
+    return { role: limited ? 'tenant' : 'resident', limited: !!limited, apt: a.apt, name: limited ? '' : a.name, login: (a.login || a.apt) + (limited ? '-t' : ''),
+      tg: botOn() ? { bot: env.tgBotName(), subscribed: !!env.getSub(key), url: botStartUrl(key, env.getCred(key)) } : null,
+      zones: a.zones, period: open, deadline: settingsFor(open, data.mains).deadline,
+      prev: pv.d != null ? pv : null, current: c ? { d: c.d, n: c.n } : null, history: history };
+  }
+
+  function submit(apt, p, by, monthOverride) {
+    var d = num(p.d), n = num(p.n);
+    return env.lock(function () {
+      var data = load(), a = findApt(data, apt);
+      if (!a) throw fail('Квартиру не знайдено');
+      var month = monthOverride || openPeriod(data);
+      if (settingsFor(month, data.mains).closed) throw fail('Цей місяць уже закрито, показники не приймаються. Зверніться до голови кооперативу.');
+      if (d == null || d < 0 || d > 1e8) throw fail(a.zones === 2 ? 'Введіть денний показник числом' : 'Введіть показник лічильника числом');
+      if (a.zones === 2 && (n == null || n < 0 || n > 1e8)) throw fail('Введіть нічний показник числом');
+      var pv = prevOf(a, lastBefore(data.reads, apt, month));
+      if (pv.d != null && d < pv.d) throw fail((a.zones === 2 ? 'Денний показник' : 'Показник') + ' менший за попередній (' + fmt(pv.d) + '). Перевірте цифри. Якщо лічильник міняли — скажіть голові кооперативу.');
+      if (a.zones === 2 && pv.n != null && n < pv.n) throw fail('Нічний показник менший за попередній (' + fmt(pv.n) + '). Перевірте цифри.');
+      var photo = p.photo ? env.savePhoto(String(p.photo), month + '_кв' + apt + '_' + env.now() + '.jpg') : '';
+      env.appendReading({ ts: env.now(), month: month, apt: apt, d: d, n: a.zones === 2 ? n : null, photo: photo, by: by });
+      var consD = pv.d != null ? r2(d - pv.d) : null, consN = a.zones === 2 ? (pv.n != null ? r2(n - pv.n) : null) : 0;
+      return { month: month, consD: consD, consN: consN, cons: consD != null && consN != null ? r2(consD + consN) : null };
+    });
+  }
+
+  function changePassword(key, p) {
+    var c = env.getCred(key);
+    if (!c || hashPw(String(p.old || ''), c.salt) !== c.hash) throw fail('Старий пароль невірний');
+    var nw = String(p.new || '');
+    if (nw.length < 6) throw fail('Новий пароль — щонайменше 6 символів');
+    return { token: makeToken(roleOfKey(key), key, sessOf(setPassword(key, nw))) };
+  }
+
+  // ---------- Адмін ----------
+  function adminView(p) {
+    var data = load(), open = openPeriod(data);
+    var month = isMonth(p.month) ? p.month : open, set = {};
+    data.reads.forEach(function (r) { set[r.month] = 1; });
+    data.mains.forEach(function (m) { set[m.month] = 1; });
+    set[open] = 1; set[month] = 1;
+    return { role: 'admin', open: open, month: month, periods: Object.keys(set).sort().reverse(), calc: calc(month, data),
+      readings: data.reads.filter(function (r) { return r.month === month; }).sort(function (a, b) { return a.ts - b.ts; }),
+      accounts: data.apts.map(function (a) {
+        return { apt: a.apt, name: a.name, zones: a.zones, login: a.login || a.apt, hasAccount: !!env.getCred(a.apt), hasTenant: !!env.getCred(a.apt + TENANT),
+          tg: !!env.getSub(a.apt), tgTenant: !!env.getSub(a.apt + TENANT) };
+      }),
+      bot: botOn() ? { name: env.tgBotName(), remindDays: env.remindDays, hour: env.remindHour } : null };
+  }
+
+  function saveMain(p) {
+    var month = String(p.month || '');
+    if (!isMonth(month)) throw fail('Невірний місяць');
+    var zones = +p.zones === 2 ? 2 : 1;
+    var m = { month: month, zones: zones, prevD: num(p.prevD), currD: num(p.currD), prevN: zones === 2 ? num(p.prevN) : null, currN: zones === 2 ? num(p.currN) : null,
+      tD: num(p.tD), tN: num(p.tN), bill: num(p.bill), method: ['prop', 'equal', 'fixed'].indexOf(p.method) >= 0 ? p.method : 'prop', fixedPct: num(p.fixedPct),
+      deadline: /^\d{4}-\d{2}-\d{2}$/.test(String(p.deadline || '')) ? String(p.deadline) : null, skipZero: !!p.skipZero };
+    if (m.prevD != null && m.currD != null && m.currD < m.prevD) throw fail('Поточний показник загального лічильника менший за попередній');
+    if (m.prevN != null && m.currN != null && m.currN < m.prevN) throw fail('Нічний поточний показник загального лічильника менший за попередній');
+    if (m.tD == null || m.tD <= 0 || m.tD > 100 || (m.tN != null && (m.tN <= 0 || m.tN > 100))) throw fail('Перевір тарифи');
+    if (m.method === 'fixed' && (m.fixedPct == null || m.fixedPct < 0 || m.fixedPct > 100)) throw fail('Вкажи фіксований відсоток від 0 до 100');
+    return env.lock(function () {
+      var old = settingsFor(month, env.mains());
+      if (old.closed) throw fail('Місяць закрито. Спершу відкрий його знову.');
+      m.closed = false;
+      env.saveMain(m);
+      return {};
+    });
+  }
+
+  function setClosed(p) {
+    var month = String(p.month || '');
+    if (!isMonth(month)) throw fail('Невірний місяць');
+    var out = env.lock(function () {
+      var data = load(), k = calc(month, data), s = k.settings;
+      if (p.closed && k.totals.bill == null) throw fail('Щоб закрити місяць, введи показники загального лічильника або суму рахунку.');
+      env.saveMain({ month: month, zones: s.zones, prevD: s.prevD, currD: s.currD, prevN: s.zones === 2 ? s.prevN : null, currN: s.zones === 2 ? s.currN : null,
+        tD: s.tD, tN: s.tN, bill: s.bill, method: s.method, fixedPct: s.fixedPct, deadline: s.deadline, skipZero: s.skipZero, closed: !!p.closed });
+      return {};
+    });
+    if (p.closed) { try { out.notified = notifyClosed(month); } catch (e) { out.notified = 0; } }
+    return out;
+  }
+
+  function issueFor(a, tenant) {
+    var credKey = a.apt + (tenant ? TENANT : ''), pw = genPassword(), linkKey = env.uuid().replace(/-/g, '');
+    var c = setPassword(credKey, pw);
+    c.link = env.sha256('link|' + linkKey); env.setCred(credKey, c); // нове посилання скасовує старе
+    return { apt: a.apt, name: a.name, tenant: !!tenant, login: (a.login || a.apt) + (tenant ? '-t' : ''), password: pw, key: encodeURIComponent(credKey) + '.' + linkKey,
+      tg: botOn() ? botStartUrl(credKey, c) : null };
+  }
+  function issuePassword(p) {
+    var a = findApt(load(), String(p.apt || ''));
+    if (!a) throw fail('Квартиру не знайдено');
+    return issueFor(a, !!p.tenant);
+  }
+  function issueAll(p) {
+    var issued = [];
+    env.apartments().forEach(function (a) { if (p.all || !env.getCred(a.apt)) issued.push(issueFor(a, false)); });
+    return { issued: issued };
+  }
+  function revokeTenant(p) {
+    var a = findApt(load(), String(p.apt || ''));
+    if (!a) throw fail('Квартиру не знайдено');
+    env.setCred(a.apt + TENANT, null); env.setSub(a.apt + TENANT, null);
+    return {};
+  }
+
+  // ---------- Telegram-бот нагадувань ----------
+  function botOn() { return !!(env.tgBotName && env.tgBotName() && env.siteUrl); }
+  function hexOf(str) { var b = unescape(encodeURIComponent(str)), out = ''; for (var i = 0; i < b.length; i++) out += ('0' + b.charCodeAt(i).toString(16)).slice(-2); return out; }
+  function unhex(hx) {
+    if (!/^([0-9a-f]{2})+$/.test(hx)) return null;
+    var b = ''; for (var i = 0; i < hx.length; i += 2) b += String.fromCharCode(parseInt(hx.substr(i, 2), 16));
+    try { return decodeURIComponent(escape(b)); } catch (e) { return null; }
+  }
+  function bindSig(key, c) { return env.hmac('bind|' + key + '|' + sessOf(c)).slice(0, 20); }
+  function botStartUrl(key, c) { return 'https://t.me/' + env.tgBotName() + '?start=' + hexOf(key) + '_' + bindSig(key, c); }
+  function loginUrl(key, c) { return env.siteUrl + '#t=' + encodeURIComponent(makeTicket(key, c)); }
+  function todayIso() { var t = env.ymd(env.now()); return t[0] + '-' + pad(t[1]) + '-' + pad(t[2]); }
+  function flatName(key) { return 'кв. ' + aptOfKey(key) + (isTenantKey(key) ? ' (орендар)' : ''); }
+
+  // повідомлення з кнопкою входу: подати показник або (якщо вже подано) відкрити кабінет
+  function sendStatus(sub, data, open, s, kind) {
+    var c = env.getCred(sub.key);
+    if (!c) { env.setSub(sub.key, null); return { ok: false }; }
+    var done = !!lastIn(data.reads, aptOfKey(sub.key), open), late = todayIso() > s.deadline, text;
+    if (done) text = 'Облік світла · ' + flatName(sub.key) + '\nПоказник за ' + mLabel(open) + ' уже подано. Дякуємо!';
+    else text = 'Облік світла · ' + flatName(sub.key) + '\n' + (late
+      ? 'Термін подачі минув ' + dLabel(s.deadline) + '. Подайте, будь ласка, показник за ' + mLabel(open) + ' якнайшвидше.'
+      : (kind === 'remind' ? 'Нагадування: подайте' : 'Подайте') + ' показник лічильника за ' + mLabel(open) + ' до ' + dLabel(s.deadline) + '.') +
+      '\nНатисніть кнопку — кабінет відкриється без пароля.';
+    var r = env.tgSend(sub.chat, text, { text: done ? 'Відкрити кабінет' : 'Подати показник', url: loginUrl(sub.key, c) });
+    if (r && r.blocked) env.setSub(sub.key, null); // користувач заблокував бота
+    return r || { ok: false };
+  }
+
+  // нагадати всім підключеним, хто ще не подав за відкритий місяць
+  function remind() {
+    if (!botOn()) throw fail('Telegram-бот ще не налаштований.');
+    var data = load(), open = openPeriod(data), s = settingsFor(open, data.mains), subs = env.listSubs();
+    var res = { sent: 0, failed: 0, notSubscribed: [] };
+    if (s.closed) return res;
+    data.apts.forEach(function (a) {
+      if (lastIn(data.reads, a.apt, open)) return;
+      var mine = subs.filter(function (x) { return aptOfKey(x.key) === a.apt; });
+      if (!mine.length) { res.notSubscribed.push(a.apt); return; }
+      mine.forEach(function (x) { if (sendStatus(x, data, open, s, 'remind').ok) res.sent++; else res.failed++; });
+    });
+    return res;
+  }
+
+  // запускається раз на день: нагадує за графіком REMIND_DAYS відносно терміну подачі
+  function dailyJob() {
+    if (!botOn()) return { skipped: true };
+    var data = load(), open = openPeriod(data), s = settingsFor(open, data.mains), today = todayIso();
+    var dl = s.deadline, diff = Math.round((Date.UTC(+dl.slice(0, 4), +dl.slice(5, 7) - 1, +dl.slice(8, 10)) -
+      Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / DAY_MS);
+    var flag = 'rem:' + open + ':' + today;
+    if (s.closed || env.remindDays.indexOf(diff) < 0 || env.getFlag(flag)) return { sent: 0, diff: diff };
+    env.setFlag(flag);
+    var r = remind(); r.diff = diff; return r;
+  }
+
+  // після закриття місяця — власникам (не орендарям) суму до сплати, один раз
+  function notifyClosed(month) {
+    if (!botOn() || env.getFlag('sum:' + month)) return 0;
+    env.setFlag('sum:' + month);
+    var k = calc(month), n = 0;
+    env.listSubs().forEach(function (x) {
+      if (isTenantKey(x.key)) return;
+      var r = k.rows.filter(function (y) { return y.apt === x.key; })[0], c = env.getCred(x.key);
+      if (!r || r.pay == null || !c) return;
+      var res = env.tgSend(x.chat, 'Облік світла · кв. ' + r.apt + '\nДо сплати за ' + mLabel(month) + ': ' + money2(r.pay) + ' грн' +
+        ' (спожито ' + fmt(r.cons) + ' кВт·год + частка втрат ' + fmt(r.lossK) + ' кВт·год).\nРозрахунок і реквізити — у кабінеті.',
+        { text: 'Відкрити кабінет', url: loginUrl(x.key, c) });
+      if (res && res.ok) n++; else if (res && res.blocked) env.setSub(x.key, null);
+    });
+    return n;
+  }
+  function markClosedNotified() { env.mains().forEach(function (m) { if (m.closed) env.setFlag('sum:' + m.month); }); }
+
+  // повідомлення, що прийшли боту
+  function telegramUpdate(u) {
+    var m = u && u.message;
+    if (!m || !m.chat) return;
+    var chat = String(m.chat.id), text = String(m.text || '').trim();
+    var start = /^\/start(?:@\w+)?\s+([0-9a-f]+_[0-9a-f]+)/.exec(text);
+    if (start) return bindChat(chat, start[1]);
+    var mine = env.listSubs().filter(function (x) { return x.chat === chat; });
+    if (/^\/stop/.test(text)) {
+      mine.forEach(function (x) { env.setSub(x.key, null); });
+      return env.tgSend(chat, 'Нагадування вимкнено. Увімкнути знову можна кнопкою «Нагадування в Telegram» у кабінеті на сайті.');
+    }
+    if (!mine.length) return env.tgSend(chat, 'Це бот нагадувань про показники лічильника. Щоб підключитися, відкрийте свій кабінет на сайті й натисніть «Нагадування в Telegram».\n' + env.siteUrl);
+    var data = load(), open = openPeriod(data), s = settingsFor(open, data.mains);
+    mine.forEach(function (x) { sendStatus(x, data, open, s, 'status'); });
+  }
+  function bindChat(chat, code) {
+    var i = code.lastIndexOf('_'), key = unhex(code.slice(0, i)), c = key ? env.getCred(key) : null;
+    if (!c || bindSig(key, c) !== code.slice(i + 1)) {
+      return env.tgSend(chat, 'Це посилання для підключення застаріло. Відкрийте кабінет на сайті й натисніть «Нагадування в Telegram» ще раз.');
+    }
+    env.setSub(key, chat);
+    env.tgSend(chat, 'Готово! Нагадування для ' + flatName(key) + ' підключено. Бот напише, коли настане час подавати показник' +
+      (isTenantKey(key) ? '' : ', і надішле суму після закриття місяця') + '. Вимкнути — команда /stop.');
+    var data = load(), open = openPeriod(data);
+    sendStatus({ key: key, chat: chat }, data, open, settingsFor(open, data.mains), 'status');
+  }
+
+  function handle(action, p) {
+    p = p || {};
+    try {
+      var out, u;
+      if (action === 'login') out = login(p);
+      else if (action === 'linkLogin') out = linkLogin(p);
+      else if (action === 'ticketLogin') out = ticketLogin(p);
+      else {
+        u = verify(p.token);
+        var admin = u.role === 'admin', tenant = u.role === 'tenant';
+        if (action === 'me') out = admin ? { role: 'admin', login: u.id } : residentView(u.apt, tenant);
+        else if (action === 'submit') out = admin ? submit(String(p.apt || ''), p, 'адмін', isMonth(p.month) ? p.month : null) : submit(u.apt, p, tenant ? 'орендар' : 'мешканець');
+        else if (action === 'changePassword' && !admin) out = changePassword(u.key, p);
+        else if (action === 'logoutAll' && !admin) out = logoutAll(u.key);
+        else if (action === 'tgLink' && !admin) {
+          if (!botOn()) throw fail('Telegram-бот ще не налаштований.');
+          out = { url: botStartUrl(u.key, env.getCred(u.key)) };
+        }
+        else if (action === 'tgOff' && !admin) { env.setSub(u.key, null); out = {}; }
+        else if (!admin) throw fail('Немає доступу');
+        else if (action === 'admin') out = adminView(p);
+        else if (action === 'saveMain') out = saveMain(p);
+        else if (action === 'setClosed') out = setClosed(p);
+        else if (action === 'issuePassword') out = issuePassword(p);
+        else if (action === 'issueAll') out = issueAll(p);
+        else if (action === 'revokeTenant') out = revokeTenant(p);
+        else if (action === 'remindNow') out = remind();
+        else throw fail('Невідома дія');
+      }
+      var res = { ok: true };
+      for (var k in out) res[k] = out[k];
+      return res;
+    } catch (e) {
+      if (e && e.userFacing) return e.message === 'AUTH' ? { ok: false, code: 'AUTH', error: 'Сесія закінчилась — увійдіть знову.' } : { ok: false, error: e.message };
+      return { ok: false, error: 'Помилка сервера: ' + (e && e.message ? e.message : e) };
+    }
+  }
+
+  return { handle: handle, setPassword: setPassword, calc: calc, openPeriod: openPeriod, periodByDate: periodByDate,
+    telegramUpdate: telegramUpdate, dailyJob: dailyJob, markClosedNotified: markClosedNotified };
+}
+
+</script>
+<script>
+// ===== ДЕМО-РЕЖИМ: вигадані дані, зберігаються лише в цьому браузері =====
+var DemoServer = (function () {
+  var KEY = 'coop-elec-demo-v1', mem = null, core = null;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) { /* без сховища — лише в пам'яті */ } }
+  function read() { try { var s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  function hash(s) { // демо-хеш (не криптостійкий; на справжньому сервері — SHA-256)
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < s.length; i++) { var c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16) + (h1 >>> 0).toString(16);
+  }
+  function uuid() {
+    try { return crypto.randomUUID(); } catch (e) {
+      return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); });
+    }
+  }
+  function ymd(ms) {
+    var p = {};
+    new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Kiev', year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = +x.value; });
+    return [p.year, p.month, p.day];
+  }
+  var env = {
+    daysToPrevMonth: 5,
+    admins: [{ login: 'admin', password: 'admin' }],
+    now: function () { return Date.now(); }, ymd: ymd, uuid: uuid,
+    sha256: hash, hmac: function (s) { return hash(mem.secret + '|' + s); },
+    lock: function (fn) { var r = fn(); save(); return r; },
+    apartments: function () { return mem.apts; },
+    readings: function () { return mem.reads; },
+    appendReading: function (r) { mem.reads.push(r); save(); },
+    mains: function () { return mem.mains; },
+    saveMain: function (m) {
+      var i = mem.mains.findIndex(function (x) { return x.month === m.month; });
+      if (i >= 0) mem.mains[i] = m; else mem.mains.push(m);
+      save();
+    },
+    getCred: function (apt) { return mem.creds[apt] || null; },
+    setCred: function (key, c) { if (c) mem.creds[key] = c; else delete mem.creds[key]; save(); },
+    getFails: function (k) { return mem.fails[k] || 0; },
+    setFails: function (k, n) { mem.fails[k] = n; save(); },
+    savePhoto: function () { return ''; }, // у демо фото не зберігаються
+    siteUrl: '', remindDays: [], tgBotName: function () { return ''; }, // у демо Telegram-бота немає
+    tgSend: function () { return { ok: false }; }, getSub: function () { return null; }, setSub: function () { },
+    listSubs: function () { return []; }, getFlag: function () { return false; }, setFlag: function () { }
+  };
+  function prevMonth(p) { var y = +p.slice(0, 4), m = +p.slice(5) - 1; if (!m) { m = 12; y--; } return y + '-' + (m < 10 ? '0' : '') + m; }
+
+  function seed() {
+    mem = { secret: uuid(), apts: [], reads: [], mains: [], creds: {}, fails: {} };
+    core = makeCore(env);
+    var cur = core.periodByDate(Date.now()), months = [prevMonth(prevMonth(cur)), prevMonth(cur), cur];
+    var people = [
+      ['1', 'Коваль О.', 1, 8420, null, 150], ['2', 'Бондар М.', 2, 5310, 2140, 210], ['3', 'Шевчук І.', 1, 12050, null, 95],
+      ['4', 'Мельник Т.', 1, 3980, null, 180], ['5', 'Ткаченко В.', 2, 7120, 3305, 260], ['6', 'Кравчук Н.', 1, 9650, null, 120],
+      ['7', 'Олійник С.', 1, 4410, null, 135], ['8', 'Лисенко А.', 2, 6020, 2780, 175]
+    ];
+    var gen = 152340;
+    people.forEach(function (p) { mem.apts.push({ apt: p[0], name: p[1], login: '', zones: p[2], initD: p[3], initN: p[4] }); });
+    months.forEach(function (m, k) {
+      var last = k === months.length - 1, total = 0;
+      people.forEach(function (p, i) {
+        var c = Math.round(p[5] * (1 + 0.07 * k + 0.03 * ((i + k) % 3)));
+        if (last && (p[0] === '4' || p[0] === '7')) { total += c; return; } // ще не подали
+        var d = p[2] === 2 ? Math.round(c * 0.62) : c, n = c - d;
+        p[3] += d; if (p[2] === 2) p[4] += n; total += c;
+        mem.reads.push({ ts: last ? Date.now() - (i + 1) * 3600000 : Date.parse(m + '-2' + (i % 8 + 1) + 'T19:00:00+02:00'), month: m, apt: p[0], d: p[3], n: p[2] === 2 ? p[4] : null, photo: '', by: 'мешканець' });
+      });
+      var g = Math.round(total * 1.055);
+      mem.mains.push({ month: m, zones: 1, prevD: gen, currD: gen + g, prevN: null, currN: null, tD: 4.32, tN: 2.16, bill: null, method: 'prop', fixedPct: 5, closed: !last });
+      gen += g;
+    });
+    people.forEach(function (p) { core.setPassword(p[0], '1234'); });
+    save();
+    return mem;
+  }
+  function ensure() { if (!mem) { mem = read(); core = makeCore(env); if (!mem) seed(); } }
+  return {
+    handle: function (action, p) { ensure(); return core.handle(action, p); },
+    reset: function () { try { localStorage.removeItem(KEY); } catch (e) { } mem = null; ensure(); }
+  };
+})();
+
+</script>
+<script>
+// ===== САЙТ =====
+(function () {
+  'use strict';
+  var DEMO = !API_URL;
+  var TOKEN_KEY = 'coop-elec-token';
+  var MONTHS = ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень'];
+  var METHODS = { prop: 'Пропорційно до споживання', equal: 'Порівну на всіх', fixed: 'Фіксований відсоток' };
+  var app = document.getElementById('app');
+  var adminMonth = null;
+
+  // ---------- дрібниці ----------
+  function h(tag, attrs) {
+    var el = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      var v = attrs[k];
+      if (v == null || v === false) return;
+      if (k === 'class') el.className = v;
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? '' : v);
+    });
+    (function add(list) {
+      list.forEach(function (c) {
+        if (c == null || c === false) return;
+        if (Array.isArray(c)) add(c); else el.append(c.nodeType ? c : String(c));
+      });
+    })([].slice.call(arguments, 2));
+    return el;
+  }
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { } }
+  };
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function isNum(n) { return n != null && isFinite(n); }
+  function fmt(n, d) { return isNum(n) ? Number(n).toLocaleString('uk-UA', { maximumFractionDigits: d == null ? 2 : d }) : '—'; }
+  function fmt2(n) { return isNum(n) ? Number(n).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'; }
+  function kwh(n, d) { return isNum(n) ? fmt(n, d) + ' кВт·год' : '—'; }
+  function money(n) { return isNum(n) ? Number(n).toLocaleString('uk-UA', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' грн' : '—'; }
+  function mLabel(p) { return MONTHS[+p.slice(5) - 1] + ' ' + p.slice(0, 4); }
+  var MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+  function dLabel(iso) { return +iso.slice(8, 10) + ' ' + MONTHS_GEN[+iso.slice(5, 7) - 1]; }
+  function todayIso() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function siteUrl() { return location.href.split('#')[0].split('?')[0]; }
+  function copyText(text, btn, ta) {
+    function done() { btn.textContent = 'Скопійовано ✓'; }
+    function manual() { if (ta) { ta.select(); try { document.execCommand('copy'); done(); } catch (e) { } } }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, manual); else manual();
+  }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function parseNum(s) { // null — порожньо, NaN — не число
+    var t = String(s == null ? '' : s).replace(/\s/g, '').replace(',', '.');
+    if (!t) return null;
+    return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN;
+  }
+  function val(n) { return isNum(n) ? String(n).replace('.', ',') : ''; }
+  function showMsg(box, text, kind) { box.className = 'msg ' + (kind || ''); box.textContent = text; box.hidden = false; }
+  function busy(btn, on, label) {
+    if (on) { btn.dataset.label = btn.textContent; btn.textContent = label || 'Зачекайте…'; btn.disabled = true; }
+    else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
+  }
+  function mount(wide) {
+    var kids = [].concat.apply([], [].slice.call(arguments, 1)).filter(Boolean);
+    app.className = wide ? 'wide' : ''; app.replaceChildren.apply(app, kids);
+  }
+  function readingText(two, d, n) { return two ? 'день ' + fmt(d) + ' · ніч ' + fmt(n) : fmt(d); }
+
+  // ---------- сервер ----------
+  function api(action, payload) {
+    var body = Object.assign({ action: action, token: store.get(TOKEN_KEY) || undefined }, payload || {});
+    function send() {
+      return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
+        .then(function (r) { return r.json(); });
+    }
+    var req = DEMO
+      ? sleep(250).then(function () { return DemoServer.handle(action, JSON.parse(JSON.stringify(body))); })
+      : send().catch(function () { return sleep(1500).then(send); }) // повтор безпечний: рахується остання подача
+        .catch(function () { var e = new Error('Немає зв’язку з сервером. Показник не надіслано. Перевірте інтернет і спробуйте ще раз.'); e.network = true; throw e; });
+    return req.then(function (res) {
+      if (res.ok) return res;
+      var e = new Error(res.error || 'Щось пішло не так');
+      if (res.code === 'AUTH') { e.auth = true; store.set(TOKEN_KEY, null); }
+      throw e;
+    });
+  }
+  function fail(e, box, retry) {
+    if (e.auth) return showLogin(e.message);
+    if (!box) return alertBox(e.message);
+    showMsg(box, e.message, 'err');
+    if (e.network && retry) box.append(h('button', { class: 'btn', type: 'button', onclick: function () { box.hidden = true; retry(); } }, 'Спробувати ще раз'));
+  }
+
+  // ---------- спільні шматки ----------
+  function boltIcon() {
+    var d = h('div', { class: 'bolt' });
+    d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M13.5 2 4.5 13.5h6.2L9.5 22l9-11.5h-6.2z" fill="#FFD23F"/></svg>';
+    return d;
+  }
+  function brand() { return h('div', { class: 'brand' }, boltIcon(), h('div', null, h('b', null, COOP_NAME), h('span', null, 'Облік електроенергії'))); }
+  function demoBanner() {
+    if (!DEMO) return null;
+    return h('div', { class: 'demo' }, h('b', null, 'Демо-режим. '),
+      'Дані вигадані й живуть лише в цьому браузері. Мешканець: квартира 7, пароль 1234 (день/ніч — квартира 8). Адмін: admin / admin. ',
+      h('button', { class: 'link light', type: 'button', onclick: function () { DemoServer.reset(); store.set(TOKEN_KEY, null); showLogin(); } }, 'Почати спочатку'));
+  }
+  function contactLine(prefix) {
+    var name = CONTACT_NAME || 'голова кооперативу', tel = String(CONTACT_PHONE || '').replace(/[^\d+]/g, '');
+    return h('p', { class: 'contact' }, prefix, h('b', null, name),
+      CONTACT_PHONE ? [', тел. ', h('a', { href: 'tel:' + tel }, CONTACT_PHONE)] : null, '.');
+  }
+  function topbar(title, sub) {
+    return h('div', { class: 'top' },
+      h('div', { class: 'top-l' }, boltIcon(), h('div', null, h('h1', { class: 'top-title' }, title), sub ? h('div', { class: 'muted small' }, sub) : null)),
+      h('button', { class: 'link', type: 'button', onclick: logout }, 'Вийти'));
+  }
+  function field(label, input, hint) {
+    var id = input.id || (input.id = 'f' + Math.random().toString(36).slice(2, 8));
+    return h('div', { class: 'field' }, h('label', { for: id }, label), input, hint ? h('div', { class: 'hint' }, hint) : null);
+  }
+  function numInput(value, big) { return h('input', { inputmode: 'decimal', autocomplete: 'off', class: big ? 'big' : null, value: val(value), placeholder: big ? '0' : null }); }
+  function logout() { store.set(TOKEN_KEY, null); adminMonth = null; adminTab = 'month'; showLogin(); }
+
+  // ---------- вхід ----------
+  function showLogin(message) {
+    var login = h('input', { id: 'lg', inputmode: 'text', autocomplete: 'username', autocapitalize: 'none', spellcheck: 'false', required: true });
+    var pass = h('input', { id: 'pw', type: 'password', autocomplete: 'current-password', required: true });
+    var eye = h('button', { class: 'btn eye', type: 'button', 'aria-controls': 'pw', 'aria-pressed': 'false', onclick: function () {
+      var show = pass.type === 'password';
+      pass.type = show ? 'text' : 'password';
+      eye.textContent = show ? 'Сховати' : 'Показати';
+      eye.setAttribute('aria-pressed', String(show));
+    } }, 'Показати');
+    var msg = h('div', { class: 'msg err', role: 'alert', hidden: !message }, message || '');
+    var btn = h('button', { class: 'btn primary', type: 'submit' }, 'Увійти');
+    var form = h('form', { class: 'card', onsubmit: function (e) {
+      e.preventDefault(); msg.hidden = true; busy(btn, true, 'Входжу…');
+      api('login', { login: login.value, password: pass.value })
+        .then(function (r) { store.set(TOKEN_KEY, r.token); return boot(); })
+        .catch(function (x) { busy(btn, false); fail(x, msg); });
+    } },
+      h('h1', null, 'Вхід'),
+      field('Номер квартири', login, 'Якщо голова дав вам окремий логін — впишіть його.'),
+      h('div', { class: 'field' }, h('label', { for: 'pw' }, 'Пароль'), h('div', { class: 'pw' }, pass, eye)),
+      msg, btn,
+      h('p', { class: 'hint' }, 'Найпростіше — відкрити персональне посилання з повідомлення від голови: тоді нічого вводити не треба.'),
+      contactLine('Не виходить увійти? Зверніться: '));
+    mount(false, brand(), demoBanner(), form);
+  }
+
+  function boot() {
+    var tk = /[#&]t=([^&]+)/.exec(location.hash);
+    if (tk) { // кнопка з Telegram-бота: разове посилання, міняємо на звичайну сесію
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+      mount(false, brand(), h('div', { class: 'loading' }, 'Входимо…'));
+      return api('ticketLogin', { t: decodeURIComponent(tk[1]) }).then(function (r) { store.set(TOKEN_KEY, r.token); return boot(); })
+        .catch(function (e) { showLogin(e.message); });
+    }
+    var m = /[#&]k=([^&]+)/.exec(location.hash);
+    if (m) { // персональне посилання: #k=<квартира>.<ключ>
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+      mount(false, brand(), h('div', { class: 'loading' }, 'Входимо…'));
+      return api('linkLogin', { k: m[1] }).then(function (r) { store.set(TOKEN_KEY, r.token); return boot(); })
+        .catch(function (e) { showLogin(e.message); });
+    }
+    if (!store.get(TOKEN_KEY)) return showLogin();
+    mount(false, brand(), h('div', { class: 'loading' }, 'Завантаження…'));
+    return api('me').then(function (me) { return me.role === 'admin' ? showAdmin() : showResident(me); }).catch(function (e) {
+      if (e.auth) return showLogin(e.message);
+      mount(false, brand(), h('div', { class: 'card' }, h('div', { class: 'msg err' }, e.message),
+        h('button', { class: 'btn primary', type: 'button', onclick: boot }, 'Спробувати ще раз'),
+        h('button', { class: 'btn ghost', type: 'button', onclick: logout }, 'Вийти')));
+    });
+  }
+
+  // ---------- мешканець ----------
+  function showResident(me) {
+    mount(false, demoBanner(), topbar('Квартира ' + me.apt, me.limited ? 'Доступ орендаря' : me.name), submitCard(me), paymentCard(me), historyCard(me),
+      tgCard(me), installCard(), passwordCard(), contactLine('Питання щодо показників чи суми? Зверніться: '));
+  }
+
+  function meterHint(two) {
+    var d = h('div', { class: 'meter' });
+    d.innerHTML = '<svg viewBox="0 0 300 64" role="img" aria-label="Приклад табло лічильника: цифри 06255 і червона цифра 3 після коми">' +
+      '<rect x="1" y="1" width="298" height="62" rx="10" fill="#22252B"/>' +
+      (two ? '<text x="16" y="40" fill="#FFD23F" font-size="18" font-weight="700" font-family="system-ui,sans-serif">T1</text>' : '') +
+      [0, 6, 2, 5, 5].map(function (n, i) { var x = (two ? 54 : 30) + i * 38; return '<rect x="' + x + '" y="12" width="32" height="40" rx="4" fill="#F4F2EC"/><text x="' + (x + 16) + '" y="41" text-anchor="middle" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="#16181D">' + n + '</text>'; }).join('') +
+      '<text x="' + (two ? 248 : 224) + '" y="41" fill="#F4F2EC" font-size="26" font-weight="700" font-family="system-ui,sans-serif">,</text>' +
+      '<rect x="' + (two ? 258 : 234) + '" y="12" width="32" height="40" rx="4" fill="#D93025"/><text x="' + (two ? 274 : 250) + '" y="41" text-anchor="middle" font-size="26" font-weight="700" font-family="ui-monospace,Menlo,monospace" fill="#fff">3</text></svg>';
+    return h('div', { class: 'meterbox' }, d, h('p', null, two
+      ? 'Табло по черзі показує Т1 (день), Т2 (ніч), а інколи ще Т або Σ — це сума. Потрібні лише Т1 і Т2. Цифри після коми (червоні) не вводьте: тут це 6255.'
+      : 'Перепишіть цифри до коми. Червоні цифри після коми не потрібні: тут це 6255.'));
+  }
+  function typicalCons(me) {
+    var xs = me.history.filter(function (x) { return x.month !== me.period && isNum(x.cons) && x.cons > 0; }).slice(0, 3).map(function (x) { return x.cons; });
+    return xs.length ? xs.reduce(function (a, b) { return a + b; }, 0) / xs.length : null;
+  }
+  function tooMuch(total, typ) { return typ ? total > Math.max(typ * 3, typ + 150) : total > 1500; }
+
+  function submitCard(me) {
+    var two = me.zones === 2, prev = me.prev, typ = typicalCons(me), confirmed = false;
+    var inD = numInput(null, true), inN = two ? numInput(null, true) : null;
+    // чернетка: введене не зникне, якщо сторінка перезавантажиться чи зник інтернет
+    var DRAFT = 'coop-draft-' + me.apt + '-' + me.period, draft = {};
+    try { draft = JSON.parse(store.get(DRAFT) || '{}'); } catch (e) { }
+    if (draft.d) inD.value = draft.d; if (inN && draft.n) inN.value = draft.n;
+    function saveDraft() { store.set(DRAFT, JSON.stringify({ d: inD.value, n: inN ? inN.value : '' })); }
+    var live = h('div', { class: 'live', 'aria-live': 'polite' });
+    var msg = h('div', { class: 'msg', hidden: true });
+    var btn = h('button', { class: 'btn primary', type: 'submit' }, 'Надіслати показник');
+    var photo = photoPicker();
+    var card;
+
+    function setLive(text, kind) { live.className = 'live ' + (kind || ''); live.textContent = text; }
+    function update() {
+      var d = parseNum(inD.value), n = two ? parseNum(inN.value) : 0;
+      btn.disabled = false; setLive('');
+      if (Number.isNaN(d) || Number.isNaN(n)) { btn.disabled = true; return setLive('Вводьте лише цифри (можна з комою).', 'err'); }
+      if (d == null || n == null) return;
+      if (!prev) return setLive('Попереднього показника немає, тож споживання порахується з наступного місяця.');
+      var cd = d - prev.d, cn = two && isNum(prev.n) ? n - prev.n : 0;
+      if (cd < 0) { btn.disabled = true; return setLive((two ? 'Денний показник' : 'Показник') + ' менший за попередній (' + fmt(prev.d) + '). Перевірте цифри.', 'err'); }
+      if (cn < 0) { btn.disabled = true; return setLive('Нічний показник менший за попередній (' + fmt(prev.n) + '). Перевірте цифри.', 'err'); }
+      var total = cd + cn, big = tooMuch(total, typ);
+      setLive('Спожито: ' + kwh(total) + (two ? ' (день ' + fmt(cd) + ' + ніч ' + fmt(cn) + ')' : '') +
+        (big ? '. Це набагато більше, ніж зазвичай' + (typ ? ' (≈' + kwh(typ, 0) + ' на місяць)' : '') + ' — перевірте цифри.' : ''), big ? 'warn' : 'ok');
+    }
+    function onInput() { confirmed = false; msg.hidden = true; saveDraft(); update(); }
+    inD.addEventListener('input', onInput); if (inN) inN.addEventListener('input', onInput);
+
+    var prevLine = prev
+      ? h('div', { class: 'kv' }, two
+          ? [h('span', null, 'Попередній: день'), h('b', null, fmt(prev.d)), h('span', null, 'Попередній: ніч'), h('b', null, fmt(prev.n))]
+          : [h('span', null, 'Попередній показник'), h('b', null, fmt(prev.d))],
+        h('span', { class: 'muted small' }, prev.month ? 'за ' + mLabel(prev.month) : 'початковий'))
+      : h('div', { class: 'msg warn' }, 'Попереднього показника ще немає. Перший місяць лише фіксуємо показник.');
+
+    function send(d, n) {
+      busy(btn, true, 'Надсилаю…');
+      (photo.file ? compressImage(photo.file) : Promise.resolve(undefined))
+        .then(function (b64) { return api('submit', { d: d, n: n, photo: b64 }); })
+        .then(function (r) {
+          store.set(DRAFT, null);
+          card.replaceChildren(h('div', { class: 'done' }, h('div', { class: 'tick' }, '✓'), h('h2', null, 'Показник прийнято'),
+            h('p', null, 'За ' + mLabel(r.month) + (isNum(r.cons) ? ' спожито ' + kwh(r.cons) + '.' : '.')),
+            h('p', { class: 'muted small' }, me.limited ? 'Суму до сплати бачить власник квартири.' : 'Суму до сплати побачите тут, коли голова закриє місяць.'),
+            h('button', { class: 'btn', type: 'button', onclick: boot }, 'Готово')));
+        })
+        .catch(function (x) { busy(btn, false); fail(x, msg, function () { send(d, n); }); });
+    }
+
+    var form = h('form', { onsubmit: function (e) {
+      e.preventDefault(); msg.hidden = true;
+      var d = parseNum(inD.value), n = two ? parseNum(inN.value) : null;
+      if (!isNum(d)) return showMsg(msg, two ? 'Введіть денний показник.' : 'Введіть показник лічильника.', 'err');
+      if (two && !isNum(n)) return showMsg(msg, 'Введіть нічний показник.', 'err');
+      var total = prev ? (d - prev.d) + (two && isNum(prev.n) ? n - prev.n : 0) : null;
+      if (!confirmed && total != null && tooMuch(total, typ)) {
+        msg.className = 'msg warn'; msg.hidden = false;
+        msg.replaceChildren(
+          h('p', null, h('b', null, 'Спожито ' + kwh(total) + ' — це набагато більше, ніж зазвичай' + (typ ? ' (≈' + kwh(typ, 0) + ')' : '') + '. '),
+            'Часто так буває, коли ввели цифри після коми. Перевірте ще раз.'),
+          h('div', { class: 'row' },
+            h('button', { class: 'btn', type: 'button', onclick: function () { msg.hidden = true; inD.focus(); } }, 'Виправити'),
+            h('button', { class: 'btn dark', type: 'button', onclick: function () { confirmed = true; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); } }, 'Цифри правильні')));
+        return;
+      }
+      send(d, n);
+    } },
+      meterHint(two),
+      field(two ? 'День (Т1)' : 'Поточний показник, кВт·год', inD),
+      two ? field('Ніч (Т2)', inN) : null,
+      live, photo.el, msg, btn);
+
+    var late = me.deadline && todayIso() > me.deadline;
+    card = h('div', { class: 'card' },
+      h('h2', null, 'Показник за ' + mLabel(me.period)),
+      me.deadline ? h('div', { class: 'msg ' + (late ? 'warn' : 'due') }, late
+        ? 'Термін подачі минув ' + dLabel(me.deadline) + '. Подайте якнайшвидше — поки голова не закрив місяць, показник приймається.'
+        : 'Подайте до ' + dLabel(me.deadline) + ' включно.') : null,
+      prevLine,
+      me.current ? h('div', { class: 'msg info' }, 'Ви вже подали за цей місяць: ' + readingText(two, me.current.d, me.current.n) + '. Можна подати ще раз — врахується останній.') : null,
+      form);
+    return card;
+  }
+
+  function paymentCard(me) {
+    if (me.limited || !PAYMENT_IBAN) return null;
+    var x = me.history.filter(function (y) { return y.closed && isNum(y.pay); })[0];
+    if (!x) return null;
+    var purpose = (PAYMENT_PURPOSE || 'Електроенергія, кв. {кв}, {місяць}').replace('{кв}', me.apt).replace('{місяць}', mLabel(x.month));
+    function line(k, v, copyable) {
+      var b = copyable ? h('button', { class: 'btn small', type: 'button' }, 'Скопіювати') : null;
+      if (b) b.addEventListener('click', function () { copyText(v, b); });
+      return h('div', { class: 'payrow' }, h('div', null, h('span', null, k), h('b', null, v)), b);
+    }
+    return h('div', { class: 'card' }, h('h2', null, 'Як оплатити'),
+      h('div', { class: 'kv' }, h('span', null, 'До сплати за ' + mLabel(x.month)), h('b', null, money(x.pay))),
+      PAYMENT_RECIPIENT ? line('Отримувач', PAYMENT_RECIPIENT, false) : null,
+      line('IBAN', PAYMENT_IBAN, true),
+      PAYMENT_EDRPOU ? line('ЄДРПОУ', PAYMENT_EDRPOU, true) : null,
+      line('Призначення платежу', purpose, true),
+      line('Сума, грн', x.pay.toFixed(2).replace('.', ','), true),
+      PAYMENT_NOTE ? h('p', { class: 'hint' }, PAYMENT_NOTE) : null);
+  }
+
+  function tgCard(me) {
+    if (!me.tg) return null;
+    var msg = h('div', { class: 'msg', hidden: true });
+    if (me.tg.subscribed) {
+      var off = h('button', { class: 'btn ghost', type: 'button' }, 'Вимкнути нагадування');
+      off.addEventListener('click', function () { busy(off, true); api('tgOff').then(boot).catch(function (x) { busy(off, false); fail(x, msg); }); });
+      return h('div', { class: 'card' }, h('h2', null, 'Нагадування в Telegram'),
+        h('p', null, 'Підключено ✓ Бот @' + me.tg.bot + ' нагадає, коли настане час подавати показник, і надішле кнопку для входу без пароля' +
+          (me.limited ? '.' : '. Після закриття місяця — суму до сплати.')), off, msg);
+    }
+    var after = h('div', { hidden: true }, h('p', null, 'У Telegram натисніть «Почати» (Start). Бот відповість протягом 5 хвилин.'),
+      h('button', { class: 'btn', type: 'button', onclick: boot }, 'Я підключив — оновити'));
+    var on = h('a', { class: 'btn primary', href: me.tg.url, target: '_blank', rel: 'noopener' }, 'Підключити нагадування в Telegram');
+    on.addEventListener('click', function () { after.hidden = false; });
+    return h('div', { class: 'card' }, h('h2', null, 'Нагадування в Telegram'),
+      h('p', null, 'Бот сам нагадає, коли треба подати показник, і надішле кнопку — кабінет відкриється без пароля. Потрібен застосунок Telegram.'),
+      on, after, msg);
+  }
+
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+  function installCard() {
+    var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    if (standalone || store.get('coop-install-hidden') || window.self !== window.top) return null;
+    var ios = /iphone|ipad|ipod/i.test(navigator.userAgent), card;
+    function hide() { store.set('coop-install-hidden', '1'); card.remove(); }
+    card = h('div', { class: 'card' }, h('h2', null, 'Додайте сайт на головний екран'),
+      h('p', null, 'Тоді щомісяця відкриватимете його одним дотиком, як звичайний застосунок.'),
+      installEvt
+        ? h('button', { class: 'btn primary', type: 'button', onclick: function () { installEvt.prompt(); installEvt.userChoice.then(hide, hide); } }, 'Додати на головний екран')
+        : h('p', null, ios ? 'На iPhone: унизу Safari натисніть «Поділитися» (квадрат зі стрілкою вгору), потім «На початковий екран».'
+          : 'На Android: угорі Chrome натисніть ⋮, потім «Додати на головний екран» або «Встановити застосунок».'),
+      h('button', { class: 'btn ghost', type: 'button', onclick: hide }, 'Зрозуміло, сховати'));
+    return card;
+  }
+
+  function photoPicker() {
+    var o = { file: null };
+    var input = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    var thumb = h('img', { class: 'thumb', alt: 'Фото лічильника', hidden: true });
+    var pick = h('button', { type: 'button', class: 'btn ghost', onclick: function () { input.click(); } }, 'Додати фото лічильника');
+    var remove = h('button', { type: 'button', class: 'link', hidden: true, onclick: function () {
+      o.file = null; input.value = ''; thumb.hidden = true; remove.hidden = true; pick.textContent = 'Додати фото лічильника';
+    } }, 'Прибрати');
+    input.addEventListener('change', function () {
+      var f = input.files && input.files[0]; if (!f) return;
+      o.file = f; thumb.src = URL.createObjectURL(f); thumb.hidden = false; remove.hidden = false; pick.textContent = 'Змінити фото';
+    });
+    o.el = h('div', { class: 'photo' }, input, pick, h('div', { class: 'photo-row' }, thumb, remove),
+      h('div', { class: 'hint' }, 'Необов’язково, але з фото менше питань до цифр.'));
+    return o;
+  }
+
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.75).split(',')[1]);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Не вдалося прочитати фото. Спробуйте інше або надішліть без фото.')); };
+      img.src = url;
+    });
+  }
+
+  var METHOD_RES = { prop: 'пропорційно до вашого споживання', equal: 'порівну між квартирами', fixed: 'фіксований відсоток' };
+  function breakdown(x, me) {
+    var c = x.coop; if (!c) return null;
+    var night = me.zones === 2 && c.genZones === 2;
+    function row(k, v) { return h('div', { class: 'brow' }, h('span', null, k), h('b', null, v)); }
+    var share = c.method === 'equal' ? 'порівну між ' + c.submitted + ' кв.' : c.method === 'fixed' ? fmt(c.fixedPct) + '% від вашої вартості' : 'пропорційно до вашого споживання';
+    return h('details', { class: 'calc' }, h('summary', null, 'Як порахована сума'),
+      row('Ваше споживання', night
+        ? 'день ' + fmt(x.consD) + ' × ' + fmt(c.tD) + ' + ніч ' + fmt(x.consN) + ' × ' + fmt(c.tN) + ' = ' + money(x.own)
+        : kwh(x.cons) + ' × ' + fmt(c.tD) + ' грн = ' + money(x.own)),
+      row('Кооператив за загальним лічильником', kwh(c.gen, 0) + ' · рахунок ' + money(c.bill)),
+      row('Усі квартири разом', kwh(c.sumCons, 0)),
+      row('Втрати в мережі (нагрів кабелю тощо)', kwh(c.lossK, 0) + (isNum(c.lossPct) ? ' · ' + (c.lossPct * 100).toFixed(1).replace('.', ',') + '%' : '')),
+      row('Ваша частка втрат, ' + share, kwh(x.lossK) + ' = ' + money(x.lossM)),
+      row('До сплати', money(x.pay)),
+      me.zones === 2 && c.genZones !== 2 ? h('p', { class: 'hint' }, 'Загальний лічильник кооперативу однозонний: кооператив не отримує нічної знижки, тому нічні кВт·год теж рахуються за денним тарифом.') : null,
+      h('p', { class: 'hint' }, 'Кооператив платить постачальнику за загальним лічильником. Різницю між ним і сумою всіх квартир ділять між усіма квартирами; спосіб поділу визначають збори.'));
+  }
+
+  function historyCard(me) {
+    if (!me.history.length) return null;
+    var two = me.zones === 2;
+    return h('div', { class: 'card' }, h('h2', null, 'Історія'),
+      h('div', { class: 'list' }, me.history.map(function (x) {
+        return h('div', { class: 'item' },
+          h('div', null,
+            h('b', null, cap(mLabel(x.month))),
+            h('div', { class: 'muted small' }, 'Показник: ' + readingText(two, x.curD, x.curN)),
+            isNum(x.cons) ? h('div', { class: 'muted small' }, 'Спожито ' + kwh(x.cons) + (x.closed && isNum(x.lossK) ? ' + втрати ' + kwh(x.lossK) : '')) : null,
+            x.closed && isNum(x.own) ? h('div', { class: 'muted small' }, 'Своє ' + money(x.own) + ' + втрати ' + money(x.lossM)) : null),
+          x.closed && isNum(x.pay) ? h('div', { class: 'amt' }, money(x.pay)) : h('span', { class: 'chip' }, x.closed ? (me.limited ? 'закрито' : '—') : 'рахується'),
+          x.closed ? breakdown(x, me) : null);
+      })),
+      h('p', { class: 'hint' }, me.limited ? 'У вас доступ орендаря: ви подаєте показники, а суму до сплати бачить власник квартири.' : 'Сума з’являється, коли голова закриває місяць.'));
+  }
+
+  function passwordCard() {
+    var old = h('input', { type: 'password', autocomplete: 'current-password' });
+    var nw = h('input', { type: 'password', autocomplete: 'new-password' });
+    var msg = h('div', { class: 'msg', hidden: true });
+    var btn = h('button', { class: 'btn', type: 'submit' }, 'Змінити пароль');
+    var omsg = h('div', { class: 'msg', hidden: true }), armed = false;
+    var out = h('button', { class: 'btn ghost', type: 'button', onclick: function () {
+      if (!armed) { armed = true; out.textContent = 'Так, вийти на всіх інших'; return showMsg(omsg, 'Усі інші телефони, де відкритий кабінет вашої квартири, доведеться входити заново. Натисніть ще раз, щоб підтвердити.', 'warn'); }
+      busy(out, true);
+      api('logoutAll').then(function (r) { store.set(TOKEN_KEY, r.token); busy(out, false); armed = false; out.textContent = 'Вийти на всіх інших пристроях'; showMsg(omsg, 'Готово: на інших пристроях вихід виконано.', 'ok'); })
+        .catch(function (x) { busy(out, false); armed = false; fail(x, omsg); });
+    } }, 'Вийти на всіх інших пристроях');
+    return h('details', { class: 'card' }, h('summary', null, 'Пароль і вхід'),
+      h('form', { onsubmit: function (e) {
+        e.preventDefault(); msg.hidden = true; busy(btn, true);
+        api('changePassword', { old: old.value, new: nw.value })
+          .then(function (r) { store.set(TOKEN_KEY, r.token); old.value = nw.value = ''; busy(btn, false); showMsg(msg, 'Пароль змінено. На інших телефонах сім’ї вхід зберігається.', 'ok'); })
+          .catch(function (x) { busy(btn, false); fail(x, msg); });
+      } }, field('Старий пароль', old), field('Новий пароль', nw, 'Щонайменше 6 символів.'), msg, btn),
+      h('p', { class: 'hint' }, 'Якщо телефон загубився або пароль дізнався хтось сторонній:'), out, omsg);
+  }
+
+  // ---------- адмін ----------
+  function showAdmin(month, keepScroll) {
+    var y = window.scrollY;
+    if (!keepScroll) mount(true, h('div', { class: 'loading' }, 'Завантаження…'));
+    return api('admin', { month: month || adminMonth || undefined }).then(function (d) {
+      adminMonth = d.month; lastData = d;
+      renderAdmin(d);
+      if (keepScroll) window.scrollTo(0, y);
+    });
+  }
+  var adminTab = 'month', lastData = null;
+  function renderAdmin(d) {
+    var body = adminTab === 'flats' ? [reminderCard(d), tableCard(d), enterCard(d)]
+      : adminTab === 'access' ? [bulkCard(d), posterCard(), accountsCard(d)]
+        : [h('div', { class: 'grid' }, h('div', null, mainCard(d)), h('div', null, statsCard(d), notesCard(d)))];
+    mount(true, demoBanner(), topbar('Облік електроенергії', COOP_NAME + ' · адміністратор'), monthBar(d), tabsBar(), body);
+  }
+  function tabsBar() {
+    return h('div', { class: 'tabs', role: 'tablist', 'aria-label': 'Розділи адмінки' }, [['month', 'Місяць'], ['flats', 'Квартири'], ['access', 'Доступи']].map(function (t) {
+      return h('button', { class: 'tab' + (adminTab === t[0] ? ' on' : ''), type: 'button', role: 'tab', 'aria-selected': String(adminTab === t[0]),
+        onclick: function () { adminTab = t[0]; if (lastData) renderAdmin(lastData); window.scrollTo(0, 0); } }, t[1]);
+    }));
+  }
+  function goTab(t) { adminTab = t; if (lastData) renderAdmin(lastData); window.scrollTo(0, 0); }
+  function reloadAdmin() { return showAdmin(adminMonth, true).catch(function (e) { if (e.auth) showLogin(e.message); else alertBox(e.message); }); }
+  function alertBox(text) { var m = h('div', { class: 'msg err toast' }, text); document.body.append(m); setTimeout(function () { m.remove(); }, 5000); }
+
+  function monthBar(d) {
+    var sel = h('select', { id: 'month', onchange: function () { showAdmin(sel.value).catch(function (e) { if (e.auth) showLogin(e.message); else alertBox(e.message); }); } },
+      d.periods.map(function (p) { return h('option', { value: p, selected: p === d.month }, cap(mLabel(p)) + (p === d.open ? ' · збір' : '')); }));
+    var closed = d.calc.settings.closed;
+    sel.setAttribute('aria-label', 'Місяць');
+    return h('div', { class: 'monthbar' }, sel,
+      h('span', { class: 'chip ' + (closed ? 'ok' : 'open') }, closed ? 'Закрито' : 'Відкритий'));
+  }
+
+  function mainCard(d) {
+    var s = d.calc.settings, T = d.calc.totals, closed = s.closed;
+    var zones = h('select', null, h('option', { value: '1', selected: s.zones === 1 }, '1 зона (однозонний)'), h('option', { value: '2', selected: s.zones === 2 }, '2 зони (день / ніч)'));
+    var prevD = numInput(s.prevD), currD = numInput(s.currD), prevN = numInput(s.prevN), currN = numInput(s.currN);
+    var tD = numInput(s.tD), tN = numInput(s.tN), bill = numInput(s.bill), pct = numInput(s.fixedPct);
+    bill.placeholder = isNum(T.billCalc) ? 'за лічильником: ' + fmt(T.billCalc) : 'необов’язково';
+    var method = h('select', null, Object.keys(METHODS).map(function (k) { return h('option', { value: k, selected: s.method === k }, METHODS[k]); }));
+    var fD1 = field('Попередній', prevD), fD2 = field('Поточний', currD), fN = h('div', { class: 'row' }, field('Ніч: попередній', prevN), field('Ніч: поточний', currN));
+    var fTN = field('Тариф ніч, грн', tN), fPct = field('Відсоток втрат, %', pct, 'Кожному додається цей відсоток до його вартості.');
+    var deadline = h('input', { type: 'date', value: s.deadline || '' });
+    var skip = h('input', { type: 'checkbox', id: 'skipzero' }); skip.checked = !!s.skipZero;
+    var fSkip = h('label', { class: 'check', for: 'skipzero' }, skip, h('span', null, 'Квартири без споживання (0 кВт·год) не платять за втрати'));
+    var msg = h('div', { class: 'msg', hidden: true });
+    var save = h('button', { class: 'btn primary', type: 'submit' }, 'Зберегти');
+
+    function sync() {
+      var two = zones.value === '2';
+      fD1.querySelector('label').textContent = two ? 'День: попередній' : 'Попередній';
+      fD2.querySelector('label').textContent = two ? 'День: поточний' : 'Поточний';
+      fN.hidden = !two; fTN.hidden = !two; fPct.hidden = method.value !== 'fixed'; fSkip.hidden = method.value !== 'equal';
+    }
+    zones.addEventListener('change', sync); method.addEventListener('change', sync); sync();
+    function payload() {
+      return { month: d.month, zones: zones.value, prevD: prevD.value, currD: currD.value, prevN: prevN.value, currN: currN.value,
+        tD: tD.value, tN: tN.value || '2.16', bill: bill.value, method: method.value, fixedPct: pct.value, deadline: deadline.value, skipZero: skip.checked };
+    }
+    var form = h('form', { onsubmit: function (e) {
+      e.preventDefault(); msg.hidden = true; busy(save, true, 'Зберігаю…');
+      api('saveMain', payload()).then(reloadAdmin).catch(function (x) { busy(save, false); fail(x, msg); });
+    } },
+      field('Загальний лічильник', zones),
+      h('div', { class: 'row' }, fD1, fD2), fN,
+      h('div', { class: 'row' }, field('Тариф день / звичайний, грн', tD), fTN),
+      field('Сума рахунку від постачальника, грн', bill, 'Якщо порожньо — рахуємо за загальним лічильником і тарифом.'),
+      field('Як ділити втрати', method), fPct, fSkip,
+      field('Подати показники до', deadline, 'Цю дату бачать мешканці. Після неї показники ще приймаються, доки місяць не закрито.'),
+      msg, closed ? null : save);
+    if (closed) [].forEach.call(form.querySelectorAll('input,select'), function (x) { x.disabled = true; });
+
+    // закриття / відкриття місяця
+    var cmsg = h('div', { class: 'msg', hidden: true });
+    var closeBox = h('div', { class: 'closebox' });
+    function closeUi() {
+      if (closed) {
+        closeBox.replaceChildren(h('p', { class: 'muted small' }, 'Місяць закрито: мешканці бачать свої суми, показники за цей місяць не приймаються.'),
+          h('button', { class: 'btn', type: 'button', onclick: function (e) { act(e.target, false); } }, 'Відкрити місяць знову'), cmsg);
+      } else {
+        var b = h('button', { class: 'btn dark', type: 'button', onclick: function () {
+          var missing = T.total - T.submitted;
+          closeBox.replaceChildren(h('div', { class: 'msg warn' }, missing
+            ? 'Ще не подали ' + missing + ' кв. Їхнє споживання піде у втрати всім. Закрити все одно?'
+            : 'Після закриття мешканці побачать суми, а показники за ' + mLabel(d.month) + ' більше не прийматимуться. Закрити?'),
+          h('div', { class: 'row' }, h('button', { class: 'btn', type: 'button', onclick: closeUi }, 'Скасувати'),
+            h('button', { class: 'btn dark', type: 'button', onclick: function (e) { act(e.target, true); } }, 'Так, закрити')), cmsg);
+        } }, 'Закрити місяць і показати суми');
+        closeBox.replaceChildren(b, cmsg);
+      }
+    }
+    function act(btn, close) {
+      busy(btn, true);
+      (close ? api('saveMain', payload()) : Promise.resolve())
+        .then(function () { return api('setClosed', { month: d.month, closed: close }); })
+        .then(reloadAdmin).catch(function (x) { busy(btn, false); fail(x, cmsg); });
+    }
+    closeUi();
+    return h('div', { class: 'card' }, h('h2', null, 'Загальний лічильник і тарифи'), form, closeBox);
+  }
+
+  function statsCard(d) {
+    var T = d.calc.totals;
+    function tile(k, v, sub) { return h('div', { class: 'stat' }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), sub ? h('div', { class: 'muted small' }, sub) : null); }
+    return h('div', { class: 'stats' },
+      tile('Спожито кооперативом', kwh(T.gen, 0), T.genN ? 'день ' + fmt(T.genD) + ' · ніч ' + fmt(T.genN) : null),
+      tile('Сума по квартирах', kwh(T.sumCons, 0)),
+      tile('Втрати', kwh(T.lossK, 1), isNum(T.lossPct) ? (T.lossPct * 100).toFixed(1).replace('.', ',') + '% · ' + money(T.lossM) : null),
+      tile('Рахунок кооперативу', money(T.bill), isNum(T.collected) ? 'до збору ' + money(T.collected) : null),
+      tile('Подали показник', T.submitted + ' з ' + T.total));
+  }
+
+  function notesCard(d) {
+    var c = d.calc;
+    if (!c.warnings.length && !c.info.length) return h('div', { class: 'msg ok' }, 'Усе зійшлося: усі подали, втрати в нормі.');
+    var missing = c.totals.total - c.totals.submitted;
+    return h('div', null, c.warnings.map(function (w) { return h('div', { class: 'msg warn' }, w); }), c.info.map(function (w) { return h('div', { class: 'msg info' }, w); }),
+      missing && !c.settings.closed ? h('button', { class: 'btn', type: 'button', onclick: function () { goTab('flats'); } }, 'Нагадати тим, хто не подав') : null);
+  }
+
+  function tableCard(d) {
+    var rows = d.calc.rows, sum = function (k) { return rows.reduce(function (t, r) { return t + (isNum(r[k]) ? r[k] : 0); }, 0); };
+    var head = ['Кв.', 'ПІБ', 'Попередній', 'Поточний', 'Спожито, кВт·год', 'Своє, грн', 'Втрати, кВт·год', 'Втрати, грн', 'До сплати', 'Фото'];
+    var body = rows.map(function (r) {
+      var two = r.zones === 2;
+      return h('tr', { class: r.submitted ? null : 'missing' },
+        h('td', null, r.apt), h('td', null, r.name),
+        h('td', null, isNum(r.prevD) ? readingText(two, r.prevD, r.prevN) : '—'),
+        h('td', null, r.submitted ? readingText(two, r.curD, r.curN) : 'не подав'),
+        h('td', null, fmt(r.cons)), h('td', null, fmt2(r.own)), h('td', null, fmt(r.lossK)), h('td', null, fmt2(r.lossM)),
+        h('td', null, h('b', null, fmt2(r.pay))),
+        h('td', null, /^https:\/\//.test(r.photo || '') ? h('a', { href: r.photo, target: '_blank', rel: 'noopener' }, 'фото') : (r.by === 'адмін' ? h('span', { class: 'muted small' }, 'вніс адмін') : '')));
+    });
+    var foot = h('tr', { class: 'total' }, h('td', null, ''), h('td', null, 'Разом'), h('td', null, ''), h('td', null, ''),
+      h('td', null, fmt(sum('cons'))), h('td', null, fmt2(sum('own'))), h('td', null, fmt(sum('lossK'))), h('td', null, fmt2(sum('lossM'))),
+      h('td', null, h('b', null, fmt2(sum('pay')))), h('td', null, ''));
+    var xbtn = h('button', { class: 'btn primary', type: 'button', onclick: function () { exportExcel(d, xbtn, xmsg); } }, 'Завантажити Excel');
+    var xmsg = h('div', { class: 'msg', hidden: true });
+    return h('div', { class: 'card' }, h('h2', null, 'Квартири — ' + mLabel(d.month)),
+      h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': 'Таблиця квартир, прокручується вбік' }, h('table', null, h('thead', null, h('tr', null, head.map(function (t) { return h('th', null, t); }))), h('tbody', null, body, foot))),
+      h('div', { class: 'actions' }, xbtn, h('div', { class: 'hint' }, 'Excel з формулами: розрахунок можна перевірити й показати на зборах.')), xmsg);
+  }
+
+  function enterCard(d) {
+    var closed = d.calc.settings.closed;
+    var apt = h('select', null, h('option', { value: '' }, 'Оберіть квартиру'),
+      d.accounts.map(function (a) { return h('option', { value: a.apt }, 'Кв. ' + a.apt + ' · ' + a.name + (a.zones === 2 ? ' (день/ніч)' : '')); }));
+    var inD = numInput(null), inN = numInput(null);
+    var fN = field('Ніч', inN), fD = field('Показник', inD);
+    var msg = h('div', { class: 'msg', hidden: true });
+    var btn = h('button', { class: 'btn', type: 'submit' }, 'Внести');
+    function sync() {
+      var a = d.accounts.filter(function (x) { return x.apt === apt.value; })[0], two = a && a.zones === 2;
+      fN.hidden = !two; fD.querySelector('label').textContent = two ? 'День' : 'Показник';
+    }
+    apt.addEventListener('change', sync); sync();
+    return h('div', { class: 'card' }, h('h2', null, 'Внести показник за мешканця'),
+      closed ? h('p', { class: 'muted small' }, 'Місяць закрито. Щоб внести показник, відкрий його знову.') :
+        h('form', { onsubmit: function (e) {
+          e.preventDefault(); msg.hidden = true;
+          if (!apt.value) return showMsg(msg, 'Оберіть квартиру.', 'err');
+          busy(btn, true);
+          api('submit', { apt: apt.value, d: inD.value, n: inN.value, month: d.month })
+            .then(reloadAdmin).catch(function (x) { busy(btn, false); fail(x, msg); });
+        } }, h('p', { class: 'muted small' }, 'Для тих, хто без смартфона. Піде за ' + mLabel(d.month) + '.'),
+          field('Квартира', apt), h('div', { class: 'row' }, fD, fN), msg, btn));
+  }
+
+  function dni(n) { var a = n % 10, b = n % 100; return a === 1 && b !== 11 ? 'день' : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 'дні' : 'днів'; }
+  function scheduleText(days) {
+    var before = days.filter(function (x) { return x > 0; }).sort(function (a, b) { return b - a; });
+    var after = days.filter(function (x) { return x < 0; }).map(function (x) { return -x; }).sort(function (a, b) { return a - b; });
+    var parts = [];
+    if (before.length) parts.push('за ' + before.join(' і ') + ' ' + dni(before[before.length - 1]) + ' до терміну');
+    if (days.indexOf(0) >= 0) parts.push('у день терміну');
+    if (after.length) parts.push('через ' + after.join(' і ') + ' ' + dni(after[after.length - 1]) + ' після');
+    return parts.join(', ').replace(/, ([^,]*)$/, ' і $1');
+  }
+  function botBox(d, missing) {
+    if (!d.bot) return h('p', { class: 'hint' }, 'Telegram-бот нагадувань не підключений. Як підключити — README, розділ «Telegram-бот».');
+    var acc = {}; d.accounts.forEach(function (a) { acc[a.apt] = a; });
+    var reach = missing.filter(function (r) { return acc[r.apt] && (acc[r.apt].tg || acc[r.apt].tgTenant); }).length;
+    var msg = h('div', { class: 'msg', hidden: true });
+    var b = h('button', { class: 'btn', type: 'button', disabled: !reach }, reach ? 'Надіслати нагадування в Telegram (' + reach + ' кв.)' : 'Ніхто з тих, хто не подав, не підключив Telegram');
+    b.addEventListener('click', function () {
+      busy(b, true);
+      api('remindNow').then(function (r) {
+        busy(b, false);
+        showMsg(msg, 'Надіслано: ' + r.sent + '.' + (r.failed ? ' Не вдалося: ' + r.failed + '.' : '') +
+          (r.notSubscribed.length ? ' Без Telegram: кв. ' + r.notSubscribed.join(', ') + ' — їм надішліть текст вище.' : ''), 'ok');
+      }).catch(function (x) { busy(b, false); fail(x, msg); });
+    });
+    return h('div', null, b, msg, h('p', { class: 'hint' }, 'Бот @' + d.bot.name + ' і сам нагадує тим, хто не подав: ' + scheduleText(d.bot.remindDays) +
+      (d.bot.hour != null ? ', о ' + d.bot.hour + ':00' : '') + '. Підключено до бота: ' + d.accounts.filter(function (a) { return a.tg || a.tgTenant; }).length + ' з ' + d.accounts.length + ' кв.'));
+  }
+  function reminderCard(d) {
+    var c = d.calc, missing = c.rows.filter(function (r) { return !r.submitted; });
+    if (c.settings.closed) return null;
+    if (!missing.length) return h('div', { class: 'msg ok' }, 'Усі квартири подали показники за ' + mLabel(d.month) + '.');
+    var text = 'Нагадування: подайте, будь ласка, показник лічильника за ' + mLabel(d.month) + ' до ' + dLabel(c.settings.deadline) + '.\n' +
+      'Ще не подали: кв. ' + missing.map(function (r) { return r.apt; }).join(', ') + '.\nСайт: ' + siteUrl();
+    var ta = h('textarea', { readonly: true, rows: 4, 'aria-label': 'Текст нагадування' }); ta.value = text;
+    var b = h('button', { class: 'btn primary', type: 'button' }, 'Скопіювати нагадування');
+    b.addEventListener('click', function () { copyText(text, b, ta); });
+    return h('div', { class: 'card' }, h('h2', null, 'Нагадування'),
+      h('p', { class: 'muted small' }, 'Ще не подали ' + missing.length + ' з ' + c.rows.length + ' кв. Текст можна скопіювати в чат будинку або Viber.'), ta, b,
+      botBox(d, missing));
+  }
+
+  function issuedText(r, site) {
+    return 'Облік світла, кв. ' + r.apt + (r.tenant ? ' (доступ орендаря)' : '') + '\nУвійти одним дотиком: ' + site + '#k=' + r.key +
+      '\nАбо вручну на сайті ' + site + ' — ' + (r.tenant ? 'логін: ' : 'номер квартири: ') + r.login + ', пароль: ' + r.password +
+      (r.tg ? '\nНагадування в Telegram: ' + r.tg : '');
+  }
+  function issuedBox(list, out) {
+    var site = siteUrl(), text = list.map(function (r) { return issuedText(r, site); }).join('\n\n');
+    var ta = h('textarea', { readonly: true, rows: list.length > 1 ? 8 : 5, 'aria-label': 'Тексти з доступами' }); ta.value = text;
+    var copy = h('button', { class: 'btn small', type: 'button' }, list.length > 1 ? 'Скопіювати все' : 'Скопіювати');
+    copy.addEventListener('click', function () { copyText(text, copy, ta); });
+    var print = h('button', { class: 'btn small', type: 'button', onclick: function () { printCards(list); } }, list.length > 1 ? 'Друкувати картки' : 'Друкувати картку');
+    var head = list.length === 1
+      ? h('div', null, 'Логін: ', h('b', null, list[0].login), ' · Пароль: ', h('b', { class: 'mono' }, list[0].password))
+      : h('div', null, h('b', null, 'Видано: ' + list.length + ' кв.'));
+    var qr = null;
+    if (list.length === 1) {
+      qr = h('div', { class: 'qr', 'aria-label': 'QR-код персонального посилання' });
+      loadQR().then(function (Q) { new Q(qr, { text: site + '#k=' + list[0].key, width: 168, height: 168, correctLevel: Q.CorrectLevel.M }); }).catch(function () { qr.remove(); });
+    }
+    out.replaceChildren.apply(out, [head, h('p', { class: 'small' }, 'Персональне посилання входить без пароля. Нове посилання чи пароль скасовують старі. Показується лише зараз — одразу перешли або роздрукуй.'),
+      qr, ta, h('div', { class: 'btnrow' }, copy, print)].filter(Boolean));
+    out.hidden = false;
+  }
+
+  function bulkCard(d) {
+    var without = d.accounts.filter(function (a) { return !a.hasAccount; }).length;
+    var out = h('div', { class: 'pwbox', hidden: true }), msg = h('div', { class: 'msg', hidden: true }), armed = false;
+    var b1 = h('button', { class: 'btn primary', type: 'button', disabled: !without }, without ? 'Видати доступ усім, у кого його ще немає (' + without + ')' : 'У всіх квартир уже є доступ');
+    var b2 = h('button', { class: 'btn', type: 'button' }, 'Перевидати всім');
+    function run(all, btn) {
+      busy(btn, true);
+      api('issueAll', { all: all }).then(function (r) {
+        busy(btn, false); armed = false; b2.textContent = 'Перевидати всім'; msg.hidden = true;
+        r.issued.forEach(function (x) { d.accounts.forEach(function (a) { if (a.apt === x.apt) a.hasAccount = true; }); });
+        if (r.issued.length) issuedBox(r.issued, out); else showMsg(msg, 'Усі квартири вже мають доступ.', 'info');
+        var old = document.querySelector('.card.accounts'); if (old) old.replaceWith(accountsCard(d));
+        b1.disabled = true; b1.textContent = 'У всіх квартир уже є доступ';
+      }).catch(function (x) { busy(btn, false); fail(x, msg); });
+    }
+    b1.addEventListener('click', function () { run(false, b1); });
+    b2.addEventListener('click', function () {
+      if (!armed) { armed = true; b2.textContent = 'Так, перевидати всім'; return showMsg(msg, 'Старі паролі й посилання всіх квартир перестануть працювати. Натисніть ще раз, щоб підтвердити.', 'warn'); }
+      run(true, b2);
+    });
+    return h('div', { class: 'card' }, h('h2', null, 'Видати доступи'),
+      h('p', { class: 'muted small' }, 'Для кожної квартири сайт створить персональне посилання, QR-код і пароль. Тексти можна переслати, а картки — роздрукувати й розкласти по поштових скриньках.'),
+      b1, b2, msg, out);
+  }
+
+  function posterCard() {
+    return h('div', { class: 'card' }, h('h2', null, 'Плакат із QR для під’їзду'),
+      h('p', { class: 'muted small' }, 'Аркуш A4: QR-код сайту, три кроки і ваш контакт. Повісьте біля поштових скриньок.'),
+      h('button', { class: 'btn', type: 'button', onclick: printPoster }, 'Друкувати плакат'));
+  }
+  function printArea(cls) { var box = document.getElementById('print'); box.className = cls; box.replaceChildren(); return box; }
+  function doPrint() { setTimeout(function () { try { window.print(); } catch (e) { } }, 500); }
+  function printPoster() {
+    var site = siteUrl();
+    loadQR().catch(function () { return null; }).then(function (Q) {
+      var box = printArea('poster'), qr = h('div', { class: 'pqr' });
+      if (Q) new Q(qr, { text: site, width: 340, height: 340, correctLevel: Q.CorrectLevel.M });
+      box.append(h('h1', null, 'Облік електроенергії'), h('p', { class: 'lead' }, COOP_NAME + ': подавайте показники лічильника з телефона'), qr,
+        h('p', { class: 'url' }, site),
+        h('ol', null, h('li', null, 'Наведіть камеру телефона на QR-код.'), h('li', null, 'Увійдіть за посиланням або паролем, які дав голова кооперативу.'),
+          h('li', null, 'Щомісяця вводьте показник і натискайте «Надіслати».')),
+        h('p', { class: 'pcontact' }, 'Питання: ' + (CONTACT_NAME || 'голова кооперативу') + (CONTACT_PHONE ? ', тел. ' + CONTACT_PHONE : '')));
+      doPrint();
+    });
+  }
+  function printCards(list) {
+    var site = siteUrl();
+    loadQR().catch(function () { return null; }).then(function (Q) {
+      var box = printArea('cards');
+      list.forEach(function (r) {
+        var qr = h('div', { class: 'pqr' });
+        if (Q) new Q(qr, { text: site + '#k=' + r.key, width: 150, height: 150, correctLevel: Q.CorrectLevel.M });
+        box.append(h('div', { class: 'pcard' },
+          h('p', null, h('b', null, 'Облік світла · кв. ' + r.apt + (r.tenant ? ' (орендар)' : '')), h('br'), COOP_NAME), qr,
+          h('p', null, 'Наведіть камеру телефона на QR-код — відкриється кабінет вашої квартири.'),
+          h('p', null, 'Або на сайті ', h('b', null, site), ': ', r.tenant ? 'логін ' : 'номер квартири ', h('b', null, r.login), ', пароль ', h('b', { class: 'mono' }, r.password))));
+      });
+      doPrint();
+    });
+  }
+
+  function accountsCard(d) {
+    return h('div', { class: 'card accounts' }, h('h2', null, 'Акаунти мешканців'),
+      h('p', { class: 'muted small' }, 'Квартири, ПІБ, логіни й тип лічильника редагуються в Google Таблиці, аркуш «Квартири». Доступ орендаря — окремий вхід: орендар подає показники, але не бачить сум. Власник при цьому зберігає свій доступ.'),
+      h('div', { class: 'list' }, d.accounts.map(function (a) {
+        var out = h('div', { class: 'pwbox', hidden: true });
+        function issueBtn(tenant) {
+          var has = tenant ? a.hasTenant : a.hasAccount, armed = false;
+          var label = tenant ? (has ? 'Новий доступ орендаря' : 'Доступ орендаря') : (has ? 'Скинути пароль' : 'Видати доступ');
+          var b = h('button', { class: 'btn small' + (tenant ? ' ghost' : ''), type: 'button' }, label);
+          b.addEventListener('click', function () {
+            if (has && !armed) { armed = true; b.textContent = 'Точно? Старий перестане працювати'; return; }
+            busy(b, true);
+            api('issuePassword', { apt: a.apt, tenant: tenant }).then(function (r) {
+              busy(b, false); armed = false; if (tenant) a.hasTenant = true; else a.hasAccount = true;
+              b.textContent = tenant ? 'Новий доступ орендаря' : 'Скинути пароль'; has = true;
+              issuedBox([r], out);
+            }).catch(function (x) { busy(b, false); armed = false; fail(x, out); });
+          });
+          return b;
+        }
+        var revoke = null;
+        if (a.hasTenant) {
+          var armedR = false;
+          revoke = h('button', { class: 'btn small ghost', type: 'button' }, 'Скасувати доступ орендаря');
+          revoke.addEventListener('click', function () {
+            if (!armedR) { armedR = true; revoke.textContent = 'Так, скасувати'; return; }
+            busy(revoke, true);
+            api('revokeTenant', { apt: a.apt }).then(reloadAdmin).catch(function (x) { busy(revoke, false); fail(x, out); });
+          });
+        }
+        return h('div', { class: 'item acc' },
+          h('div', null, h('b', null, 'Кв. ' + a.apt + ' · ' + a.name), h('div', { class: 'muted small' }, 'логін: ' + a.login + (a.zones === 2 ? ' · лічильник день/ніч' : '')),
+            h('span', { class: 'chip ' + (a.hasAccount ? 'ok' : '') }, a.hasAccount ? 'доступ видано' : 'без доступу'),
+            a.hasTenant ? [' ', h('span', { class: 'chip ok' }, 'є доступ орендаря')] : null,
+            a.tg ? [' ', h('span', { class: 'chip tg' }, 'Telegram')] : null,
+            a.tgTenant ? [' ', h('span', { class: 'chip tg' }, 'орендар у Telegram')] : null),
+          h('div', { class: 'btnrow' }, issueBtn(false), issueBtn(true), revoke), out);
+      })));
+  }
+
+  function loadQR() {
+    if (window.QRCode) return Promise.resolve(window.QRCode);
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      s.onload = function () { if (window.QRCode) res(window.QRCode); else rej(); }; s.onerror = rej; document.head.append(s);
+    });
+  }
+
+  // ---------- Excel ----------
+  function loadXLSX() {
+    if (window.XLSX) return Promise.resolve(window.XLSX);
+    var urls = ['https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+    return urls.reduce(function (p, u) {
+      return p.catch(function () {
+        return new Promise(function (res, rej) {
+          var s = document.createElement('script'); s.src = u;
+          s.onload = function () { if (window.XLSX) res(window.XLSX); else rej(); };
+          s.onerror = rej; document.head.append(s);
+        });
+      });
+    }, Promise.reject()).catch(function () { throw new Error('Не вдалося завантажити модуль Excel. Перевірте інтернет.'); });
+  }
+
+  function buildWorkbook(X, d) {
+    var c = d.calc, s = c.settings, T = c.totals, rows = c.rows, two = s.zones === 2;
+    var F = 22, L = F + rows.length - 1, TOT = L + 1, ws = {};
+    function put(ref, v, z) { if (v == null || v === '') return; ws[ref] = typeof v === 'number' ? { t: 'n', v: v } : { t: 's', v: String(v) }; if (z) ws[ref].z = z; }
+    function fx(ref, f, cached, z) { ws[ref] = isNum(cached) ? { t: 'n', v: cached, f: f } : { t: 's', v: '', f: f }; if (z) ws[ref].z = z; }
+    var M2 = '#,##0.00', K2 = '#,##0.00';
+    put('A1', 'Облік електроенергії — ' + mLabel(d.month) + ' — ' + COOP_NAME);
+    put('A3', 'Загальний лічильник'); put('B3', two ? '2 зони (день/ніч)' : '1 зона');
+    put('A4', two ? 'День: попередній' : 'Попередній показник'); put('B4', s.prevD);
+    put('A5', two ? 'День: поточний' : 'Поточний показник'); put('B5', s.currD);
+    put('A6', 'Ніч: попередній'); put('B6', two ? s.prevN : null);
+    put('A7', 'Ніч: поточний'); put('B7', two ? s.currN : null);
+    put('A8', 'Спожито кооперативом, кВт·год');
+    fx('B8', two ? 'IF(COUNT(B4:B7)=4,(B5-B4)+(B7-B6),"")' : 'IF(COUNT(B4:B5)=2,B5-B4,"")', T.gen);
+    put('A9', two ? 'Тариф день, грн/кВт·год' : 'Тариф, грн/кВт·год'); put('B9', s.tD, M2);
+    put('A10', 'Тариф ніч, грн/кВт·год'); put('B10', s.tN, M2); if (!two) put('C10', 'не застосовується: загальний лічильник однозонний');
+    put('A11', 'Рахунок кооперативу, грн');
+    if (isNum(s.bill)) { put('B11', s.bill, M2); put('C11', 'вписано з рахунку постачальника'); }
+    else fx('B11', two ? 'IF(ISNUMBER(B8),(B5-B4)*B9+(B7-B6)*B10,"")' : 'IF(ISNUMBER(B8),B8*B9,"")', T.bill, M2);
+    put('A12', 'Як ділимо втрати'); put('B12', METHODS[s.method]);
+    put('A13', 'Фіксований відсоток'); put('B13', s.method === 'fixed' ? s.fixedPct / 100 : null, '0.0%');
+    put('A14', 'Сума по квартирах, кВт·год'); fx('B14', 'SUM(J' + F + ':J' + L + ')', T.sumCons);
+    put('A15', 'Втрати, кВт·год'); fx('B15', 'IF(ISNUMBER(B8),B8-B14,"")', T.lossK, K2);
+    put('A16', 'Втрати, %'); fx('B16', 'IF(AND(ISNUMBER(B8),B8>0),B15/B8,"")', T.lossPct, '0.0%');
+    put('A17', 'Власна вартість квартир, грн'); fx('B17', 'SUM(K' + F + ':K' + L + ')', T.sumOwn, M2);
+    put('A18', 'Втрати, грн (рахунок − власна вартість)'); fx('B18', 'IF(ISNUMBER(B11),B11-B17,"")', T.lossM, M2);
+    put('A19', 'До збору, грн'); fx('B19', 'SUM(N' + F + ':N' + L + ')', T.collected, M2);
+    if (c.warnings.length) put('D3', 'Увага: ' + c.warnings.join(' '));
+
+    var head = ['Квартира', 'ПІБ', 'Зон', 'День/заг.: попередній', 'День/заг.: поточний', 'Ніч: попередній', 'Ніч: поточний',
+      'Спожито день/заг.', 'Спожито ніч', 'Спожито всього, кВт·год', 'Власна вартість, грн', 'Втрати, кВт·год', 'Втрати, грн', 'До сплати, грн', 'Фото'];
+    head.forEach(function (t, i) { put(X.utils.encode_cell({ r: F - 2, c: i }), t); });
+    var cnt = 'COUNT($J$' + F + ':$J$' + L + ')';
+    rows.forEach(function (r, i) {
+      var n = F + i, R = function (col) { return col + n; };
+      put(R('A'), r.apt); put(R('B'), r.name); put(R('C'), r.zones);
+      put(R('D'), r.prevD); put(R('E'), r.curD); put(R('F'), r.zones === 2 ? r.prevN : null); put(R('G'), r.zones === 2 ? r.curN : null);
+      fx(R('H'), 'IF(AND(ISNUMBER(D' + n + '),ISNUMBER(E' + n + ')),E' + n + '-D' + n + ',"")', r.consD);
+      fx(R('I'), 'IF(C' + n + '=2,IF(AND(ISNUMBER(F' + n + '),ISNUMBER(G' + n + ')),G' + n + '-F' + n + ',""),0)', r.consN);
+      fx(R('J'), 'IF(AND(ISNUMBER(H' + n + '),ISNUMBER(I' + n + ')),H' + n + '+I' + n + ',"")', r.cons);
+      fx(R('K'), two ? 'IF(ISNUMBER(J' + n + '),IF(C' + n + '=2,H' + n + '*$B$9+I' + n + '*$B$10,J' + n + '*$B$9),"")' : 'IF(ISNUMBER(J' + n + '),J' + n + '*$B$9,"")', r.own, M2);
+      var lk, lm;
+      if (s.method === 'fixed') { lk = 'IF(ISNUMBER(J' + n + '),J' + n + '*$B$13,"")'; lm = 'IF(ISNUMBER(K' + n + '),K' + n + '*$B$13,"")'; }
+      else {
+        var w = s.method === 'equal' ? '/' + cnt : null;
+        lk = 'IF(AND(ISNUMBER(J' + n + '),ISNUMBER($B$15)),' + (w ? '$B$15' + w : 'IF($B$14>0,$B$15*J' + n + '/$B$14,$B$15/' + cnt + ')') + ',"")';
+        lm = 'IF(AND(ISNUMBER(J' + n + '),ISNUMBER($B$18)),' + (w ? '$B$18' + w : 'IF($B$14>0,$B$18*J' + n + '/$B$14,$B$18/' + cnt + ')') + ',"")';
+      }
+      fx(R('L'), lk, r.lossK, K2); fx(R('M'), lm, r.lossM, M2);
+      fx(R('N'), 'IF(AND(ISNUMBER(K' + n + '),ISNUMBER(M' + n + ')),ROUND(K' + n + '+M' + n + ',2),"")', r.pay, M2);
+      if (/^https:\/\//.test(r.photo || '')) { put(R('O'), 'фото'); ws[R('O')].l = { Target: r.photo }; }
+    });
+    put('B' + TOT, 'Разом');
+    ['H', 'I', 'J', 'K', 'L', 'M', 'N'].forEach(function (col) {
+      var cached = rows.reduce(function (t, r) { var k = { H: 'consD', I: 'consN', J: 'cons', K: 'own', L: 'lossK', M: 'lossM', N: 'pay' }[col]; return t + (isNum(r[k]) ? r[k] : 0); }, 0);
+      fx(col + TOT, 'SUM(' + col + F + ':' + col + L + ')', cached, col === 'H' || col === 'I' || col === 'J' ? null : M2);
+    });
+    ws['!ref'] = 'A1:O' + TOT;
+    ws['!cols'] = [{ wch: 40 }, { wch: 18 }, { wch: 6 }, { wch: 14 }, { wch: 14 }, { wch: 13 }, { wch: 13 }, { wch: 12 }, { wch: 11 }, { wch: 14 }, { wch: 14 }, { wch: 12 }, { wch: 12 }, { wch: 14 }, { wch: 8 }];
+
+    var raw = [['Час', 'Квартира', 'День / загальний', 'Ніч', 'Хто вніс', 'Фото']].concat(d.readings.map(function (r) {
+      return [new Date(r.ts).toLocaleString('uk-UA', { timeZone: 'Europe/Kiev' }), r.apt, r.d, isNum(r.n) ? r.n : '', r.by, r.photo || ''];
+    }));
+    var ws2 = X.utils.aoa_to_sheet(raw); ws2['!cols'] = [{ wch: 20 }, { wch: 10 }, { wch: 16 }, { wch: 10 }, { wch: 12 }, { wch: 40 }];
+    var wb = X.utils.book_new();
+    X.utils.book_append_sheet(wb, ws, 'Розрахунок');
+    X.utils.book_append_sheet(wb, ws2, 'Усі подання');
+    return wb;
+  }
+
+  function exportExcel(d, btn, msg) {
+    msg.hidden = true;
+    if (DEMO && window.self !== window.top) return showMsg(msg, 'У цьому попередньому перегляді скачування файлів заблоковане. На твоєму сайті кнопка скачає Excel-файл.', 'info');
+    busy(btn, true, 'Готую файл…');
+    loadXLSX().then(function (X) {
+      X.writeFile(buildWorkbook(X, d), 'Облік світла ' + d.month + '.xlsx');
+      busy(btn, false);
+    }).catch(function (e) { busy(btn, false); showMsg(msg, e.message, 'err'); });
+  }
+
+  window.__coop = { buildWorkbook: buildWorkbook }; // для перевірок
+  boot();
+})();
+
+</script>
+</body>
+</html>
