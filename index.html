@@ -50,6 +50,9 @@ textarea{font:13px/1.4 ui-monospace,Menlo,Consolas,monospace;margin:10px 0;resiz
 .msg.warn{background:var(--warnbg)}.msg.info{background:var(--infobg);color:var(--info)}
 .msg:first-child{margin-top:0}
 .card>.msg.info{margin:0 0 14px}
+.btn.viber{background:#665CAC;color:#fff}
+.btn.viber:hover{background:#574D9A}
+.btnrow.wrap{flex-wrap:wrap}
 .sync{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:10;display:flex;align-items:center;gap:10px;background:#22252B;color:#fff;font-size:16px;padding:8px 10px 8px 16px;border-radius:999px;box-shadow:0 6px 24px rgba(0,0,0,.2);max-width:calc(100% - 24px)}
 .sync[hidden]{display:none}
 .sync .btn{min-height:44px;padding:0 14px}
@@ -145,6 +148,7 @@ var PAYMENT_IBAN = '';      // наприклад 'UA21 3052 9900 0002 6006 0000
 var PAYMENT_EDRPOU = '';
 var PAYMENT_PURPOSE = 'Електроенергія, буд. {буд}, {місяць}';
 var PAYMENT_NOTE = '';      // наприклад 'Оплатити до 15 числа'
+var VIBER_CHANNEL_URL = ''; // посилання-запрошення на Viber-канал кооперативу (необов’язково): мешканці побачать кнопку «Підписатися»
 /* ================================================ */
 </script>
 <script>
@@ -158,6 +162,7 @@ function makeCore(env) {
   var MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
   function mLabel(p) { return MONTHS[+p.slice(5, 7) - 1] + ' ' + p.slice(0, 4); }
   function dLabel(iso) { return +iso.slice(8, 10) + ' ' + MONTHS_GEN[+iso.slice(5, 7) - 1]; }
+  function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
   function money2(n) { return (Math.round(n * 100) / 100).toFixed(2).replace('.', ','); }
 
   function pad(n) { return (n < 10 ? '0' : '') + n; }
@@ -410,7 +415,7 @@ function makeCore(env) {
     });
     var key = a.apt + (limited ? TENANT : '');
     return { role: limited ? 'tenant' : 'resident', limited: !!limited, apt: a.apt, name: limited ? '' : a.name, login: (a.login || a.apt) + (limited ? '-t' : ''),
-      tg: botOn() ? { bot: env.tgBotName(), subscribed: !!env.getSub(key), url: botStartUrl(key, env.getCred(key)) } : null,
+      tg: botOn() ? { bot: env.tgBotName(), subscribed: !!env.getSub(key), url: botStartUrl(key, env.getCred(key)), instant: !!env.tgInstant } : null,
       zones: a.zones, period: open, deadline: settingsFor(open, data.mains).deadline,
       prev: pv.d != null ? pv : null, current: c ? { d: c.d, n: c.n } : null, history: history };
   }
@@ -455,7 +460,8 @@ function makeCore(env) {
         return { apt: a.apt, name: a.name, zones: a.zones, login: a.login || a.apt, hasAccount: !!env.getCred(a.apt), hasTenant: !!env.getCred(a.apt + TENANT),
           tg: !!env.getSub(a.apt), tgTenant: !!env.getSub(a.apt + TENANT) };
       }),
-      bot: botOn() ? { name: env.tgBotName(), remindDays: env.remindDays, hour: env.remindHour } : null };
+      bot: botOn() ? { name: env.tgBotName(), remindDays: env.remindDays, hour: env.remindHour } : null,
+      viber: vbOn() ? { name: env.vbName ? env.vbName() : '', remindDays: env.remindDays, hour: env.remindHour } : null };
   }
 
   function saveMain(p) {
@@ -563,18 +569,58 @@ function makeCore(env) {
 
   // запускається раз на день: нагадує за графіком REMIND_DAYS відносно терміну подачі
   function dailyJob() {
-    if (!botOn()) return { skipped: true };
+    if (!botOn() && !vbOn()) return { skipped: true };
     var data = load(), open = openPeriod(data), s = settingsFor(open, data.mains), today = todayIso();
     var dl = s.deadline, diff = Math.round((Date.UTC(+dl.slice(0, 4), +dl.slice(5, 7) - 1, +dl.slice(8, 10)) -
       Date.UTC(+today.slice(0, 4), +today.slice(5, 7) - 1, +today.slice(8, 10))) / DAY_MS);
+    var out = { sent: 0, diff: diff };
+    if (s.closed || env.remindDays.indexOf(diff) < 0) return out;
     var flag = 'rem:' + open + ':' + today;
-    if (s.closed || env.remindDays.indexOf(diff) < 0 || env.getFlag(flag)) return { sent: 0, diff: diff };
-    env.setFlag(flag);
-    var r = remind(); r.diff = diff; return r;
+    if (botOn() && !env.getFlag(flag)) { env.setFlag(flag); var r = remind(); for (var k in r) out[k] = r[k]; }
+    var vflag = 'vb:' + open + ':' + today;
+    if (vbOn() && !env.getFlag(vflag)) {
+      env.setFlag(vflag);
+      var t = vbRemindText(data, open, s);
+      if (t) out.viber = !!env.vbPost(t).ok;
+    }
+    return out;
+  }
+
+  // ---------- Viber-канал кооперативу: безкоштовні автопости для всіх, без особистих сум і посилань ----------
+  function vbOn() { return !!(env.vbOn && env.vbOn()); }
+  function missingOf(data, open) { return data.apts.filter(function (a) { return !lastIn(data.reads, a.apt, open); }).map(function (a) { return a.apt; }); }
+  function vbRemindText(data, open, s) {
+    var miss = missingOf(data, open);
+    if (!miss.length) return null;
+    var late = todayIso() > s.deadline;
+    return (late ? 'Термін подачі показників за ' + mLabel(open) + ' минув ' + dLabel(s.deadline) + '. Подайте, будь ласка, якнайшвидше.'
+      : 'Нагадування: подайте показник лічильника за ' + mLabel(open) + ' до ' + dLabel(s.deadline) + '.') +
+      '\nЩе не подали: буд. ' + miss.join(', ') + '.' +
+      (env.siteUrl ? '\nСайт: ' + env.siteUrl : '') + '\nВхід — за персональним посиланням або паролем від голови кооперативу.';
+  }
+  function vbRemind() {
+    if (!vbOn()) throw fail('Viber-канал ще не підключений.');
+    var data = load(), open = openPeriod(data), s = settingsFor(open, data.mains);
+    if (s.closed) throw fail('Місяць закрито — нагадувати нема про що.');
+    var text = vbRemindText(data, open, s);
+    if (!text) return { posted: false, missing: [] };
+    var r = env.vbPost(text);
+    if (!r.ok) throw fail('Viber не прийняв повідомлення: ' + (r.error || 'помилка') + '.');
+    return { posted: true, missing: missingOf(data, open) };
+  }
+  function vbClosedText(month) {
+    var k = calc(month), T = k.totals;
+    return cap(mLabel(month)) + ' закрито. Суму до сплати для свого будинку дивіться в кабінеті' + (env.siteUrl ? ': ' + env.siteUrl : '.') +
+      '\nКооператив спожив ' + fmt(T.gen) + ' кВт·год, рахунок ' + money2(T.bill) + ' грн' +
+      (T.lossPct != null ? ', втрати в мережі ' + fmt(T.lossPct * 100) + '%.' : '.');
   }
 
   // після закриття місяця — власникам (не орендарям) суму до сплати, один раз
   function notifyClosed(month) {
+    if (vbOn() && !env.getFlag('vbsum:' + month)) {
+      env.setFlag('vbsum:' + month);
+      try { env.vbPost(vbClosedText(month)); } catch (e) { }
+    }
     if (!botOn() || env.getFlag('sum:' + month)) return 0;
     env.setFlag('sum:' + month);
     var k = calc(month), n = 0;
@@ -589,7 +635,7 @@ function makeCore(env) {
     });
     return n;
   }
-  function markClosedNotified() { env.mains().forEach(function (m) { if (m.closed) env.setFlag('sum:' + m.month); }); }
+  function markClosedNotified() { env.mains().forEach(function (m) { if (m.closed) { env.setFlag('sum:' + m.month); env.setFlag('vbsum:' + m.month); } }); }
 
   // повідомлення, що прийшли боту
   function telegramUpdate(u) {
@@ -646,6 +692,7 @@ function makeCore(env) {
         else if (action === 'issueAll') out = issueAll(p);
         else if (action === 'revokeTenant') out = revokeTenant(p);
         else if (action === 'remindNow') out = remind();
+        else if (action === 'vbRemind') out = vbRemind();
         else throw fail('Невідома дія');
       }
       // свіжі дані в тій самій відповіді — сайту не треба робити другий запит
@@ -808,6 +855,9 @@ var DemoServer = (function () {
     function done() { btn.textContent = 'Скопійовано ✓'; }
     function manual() { if (ta) { ta.select(); try { document.execCommand('copy'); done(); } catch (e) { } } }
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, manual); else manual();
+  }
+  function viberShare(text, label, small) {
+    return h('a', { class: 'btn viber' + (small ? ' small' : ''), href: 'viber://forward?text=' + encodeURIComponent(text) }, label);
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function parseNum(s) { // null — порожньо, NaN — не число
@@ -974,7 +1024,7 @@ var DemoServer = (function () {
   // ---------- мешканець ----------
   function showResident(me) {
     mount(false, demoBanner(), topbar('Будинок ' + me.apt, me.limited ? 'Доступ орендаря' : me.name), submitCard(me), paymentCard(me), historyCard(me),
-      tgCard(me), installCard(), passwordCard(), contactLine('Питання щодо показників чи суми? Зверніться: '));
+      tgCard(me), viberCard(), installCard(), passwordCard(), contactLine('Питання щодо показників чи суми? Зверніться: '));
   }
 
   function meterHint(two) {
@@ -1112,13 +1162,20 @@ var DemoServer = (function () {
         h('p', null, 'Підключено ✓ Бот @' + me.tg.bot + ' нагадає, коли настане час подавати показник, і надішле кнопку для входу без пароля' +
           (me.limited ? '.' : '. Після закриття місяця — суму до сплати.')), off, msg);
     }
-    var after = h('div', { hidden: true }, h('p', null, 'У Telegram натисніть «Почати» (Start). Бот відповість протягом 5 хвилин.'),
+    var after = h('div', { hidden: true }, h('p', null, 'У Telegram натисніть «Почати» (Start). ' + (me.tg.instant ? 'Бот відповість за кілька секунд.' : 'Бот відповість протягом 5 хвилин.')),
       h('button', { class: 'btn', type: 'button', onclick: boot }, 'Я підключив — оновити'));
     var on = h('a', { class: 'btn primary', href: me.tg.url, target: '_blank', rel: 'noopener' }, 'Підключити нагадування в Telegram');
     on.addEventListener('click', function () { after.hidden = false; });
     return h('div', { class: 'card' }, h('h2', null, 'Нагадування в Telegram'),
       h('p', null, 'Бот сам нагадає, коли треба подати показник, і надішле кнопку — кабінет відкриється без пароля. Потрібен застосунок Telegram.'),
       on, after, msg);
+  }
+
+  function viberCard() {
+    if (!VIBER_CHANNEL_URL) return null;
+    return h('div', { class: 'card' }, h('h2', null, 'Канал кооперативу у Viber'),
+      h('p', null, 'Нагадування про показники й новини про закриття місяця. Свою суму до сплати ви бачите лише тут, у кабінеті.'),
+      h('a', { class: 'btn viber', href: VIBER_CHANNEL_URL, target: '_blank', rel: 'noopener' }, 'Підписатися на канал'));
   }
 
   var installEvt = null;
@@ -1436,6 +1493,20 @@ var DemoServer = (function () {
     return h('div', null, b, msg, h('p', { class: 'hint' }, 'Бот @' + d.bot.name + ' і сам нагадує тим, хто не подав: ' + scheduleText(d.bot.remindDays) +
       (d.bot.hour != null ? ', о ' + d.bot.hour + ':00' : '') + '. Підключено до бота: ' + d.accounts.filter(function (a) { return a.tg || a.tgTenant; }).length + ' з ' + d.accounts.length + ' буд.'));
   }
+  function viberBox(d) {
+    if (!d.viber) return h('p', { class: 'hint' }, 'Viber-канал кооперативу не підключений. Як підключити — README, розділ «Viber-канал».');
+    var msg = h('div', { class: 'msg', hidden: true });
+    var b = h('button', { class: 'btn viber', type: 'button' }, 'Опублікувати нагадування в каналі' + (d.viber.name ? ' «' + d.viber.name + '»' : ''));
+    b.addEventListener('click', function () {
+      busy(b, true);
+      api('vbRemind').then(function (r) {
+        busy(b, false);
+        showMsg(msg, r.posted ? 'Опубліковано в Viber-каналі. Ще не подали: буд. ' + r.missing.join(', ') + '.' : 'Усі вже подали — публікувати нічого.', 'ok');
+      }).catch(function (x) { busy(b, false); fail(x, msg); });
+    });
+    return h('div', null, b, msg, h('p', { class: 'hint' }, 'Канал і сам публікує нагадування для тих, хто не подав: ' + scheduleText(d.viber.remindDays) +
+      (d.viber.hour != null ? ', о ' + d.viber.hour + ':00' : '') + '. Після закриття місяця — загальний підсумок без сум окремих будинків.'));
+  }
   function reminderCard(d) {
     var c = d.calc, missing = c.rows.filter(function (r) { return !r.submitted; });
     if (c.settings.closed) return null;
@@ -1446,8 +1517,10 @@ var DemoServer = (function () {
     var b = h('button', { class: 'btn primary', type: 'button' }, 'Скопіювати нагадування');
     b.addEventListener('click', function () { copyText(text, b, ta); });
     return h('div', { class: 'card' }, h('h2', null, 'Нагадування'),
-      h('p', { class: 'muted small' }, 'Ще не подали ' + missing.length + ' з ' + c.rows.length + ' буд. Текст можна скопіювати в чат кооперативу або Viber.'), ta, b,
-      botBox(d, missing));
+      h('p', { class: 'muted small' }, 'Ще не подали ' + missing.length + ' з ' + c.rows.length + ' буд. Текст можна скопіювати в чат кооперативу або одразу надіслати у Viber.'), ta,
+      h('div', { class: 'btnrow' }, b, viberShare(text, 'Надіслати у Viber')),
+      h('p', { class: 'hint' }, '«Надіслати у Viber» відкриє Viber з готовим текстом — оберіть чат кооперативу або людину.'),
+      viberBox(d), botBox(d, missing));
   }
 
   function issuedText(r, site) {
@@ -1469,8 +1542,12 @@ var DemoServer = (function () {
       qr = h('div', { class: 'qr', 'aria-label': 'QR-код персонального посилання' });
       loadQR().then(function (Q) { new Q(qr, { text: site + '#k=' + list[0].key, width: 168, height: 168, correctLevel: Q.CorrectLevel.M }); }).catch(function () { qr.remove(); });
     }
+    var vb = list.length === 1
+      ? h('div', { class: 'btnrow' }, viberShare(issuedText(list[0], site), 'Надіслати у Viber', true))
+      : h('div', null, h('p', { class: 'small' }, 'Надіслати кожному у Viber (відкриється Viber з текстом для цього будинку — оберіть власника):'),
+        h('div', { class: 'btnrow wrap' }, list.map(function (r) { return viberShare(issuedText(r, site), 'Буд. ' + r.apt + (r.tenant ? ' (орендар)' : ''), true); })));
     out.replaceChildren.apply(out, [head, h('p', { class: 'small' }, 'Персональне посилання входить без пароля. Нове посилання чи пароль скасовують старі. Показується лише зараз — одразу перешли або роздрукуй.'),
-      qr, ta, h('div', { class: 'btnrow' }, copy, print)].filter(Boolean));
+      qr, ta, h('div', { class: 'btnrow' }, copy, print), vb].filter(Boolean));
     out.hidden = false;
   }
 
